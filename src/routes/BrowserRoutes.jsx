@@ -32,7 +32,7 @@ const RootStack = createNativeStackNavigator({
             screens: {
                 Laboratory: {
                     screen: LaboratoryScreen,
-                    options: {title: "UTR/Laboratorios"}
+                    options: {headerShown: false}
                 }
             }
             
