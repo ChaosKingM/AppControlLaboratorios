@@ -7,7 +7,7 @@ console.log(axios.isCancel('something'))
 //Create a global instance for all the project, we use the url from .env and a default content-type application/json header, a timeout to indicate how much time it will take to execute
 const api = axios.create({
     baseURL: process.env.EXPO_PUBLIC_API_URL,
-    timeout: 5000,
+    timeout: 15000,
     headers: {
         'Content-Type': 'application/json',
     }
@@ -34,8 +34,9 @@ api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const status = error.response?.status;
+        const isLoginRequest = error.config?.url?.includes('/api/auth/login');
 
-        if(status === 401) {
+        if(status === 401 && !isLoginRequest) {
             await SecureStore.deleteItemAsync('user_token');
             console.log('Redirigir al login')
         };

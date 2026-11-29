@@ -24,8 +24,8 @@ export const validateMatricula = (matricula = '') => {
     return 'Por favor escribe tu matrícula.';
   }
 
-  if (!/^\d+$/.test(trimmedMatricula)) {
-    return 'La matrícula solo debe contener números.';
+  if (!/^[a-zA-Z0-9-]+$/.test(trimmedMatricula)) {
+    return 'La matrícula solo debe contener letras, números o guiones.';
   }
 
   return '';

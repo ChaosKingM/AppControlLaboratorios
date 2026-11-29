@@ -1,7 +1,6 @@
 import { useNavigation } from '@react-navigation/native'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import { styles } from './LaboratoryStyles';
-import { probarClienteHTTP } from '../../services/auth';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../components/common/Button';
 import DefaultTextField from '../../components/common/TextField';
