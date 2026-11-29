@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store'
 import api from './api';
 
-export const probarClienteHTTP = async (email='',password='') => {
+export const Login = async (email='',password='') => {
   try {
     // JWT Doble que viaja en el camino
     //await AsyncStorage.setItem('user_token', 'jwt_usuario_falso_777');

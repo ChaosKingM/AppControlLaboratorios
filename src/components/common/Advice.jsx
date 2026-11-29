@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-}import { Text, StyleSheet, View } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 
 export default function Advice({
     texto = 'Ingresa exclusivamente con tu correo institucional @utr.edu.mx.',

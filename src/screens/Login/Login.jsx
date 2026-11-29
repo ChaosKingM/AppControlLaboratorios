@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './LoginStyles';
-import { probarClienteHTTP } from '../../services/testApi';
+import { Login } from '../../services/auth';
 import Button from '../../components/common/Button';
 import DefaultTextField from '../../components/common/TextField';
 import HeroMarca from '../../components/LoginRegister/HeroMarca';
@@ -47,7 +47,7 @@ export default function LoginScreen() {
       return;
     }
 
-    probarClienteHTTP(formatEmail(emailText), passwordText);
+    Login(formatEmail(emailText), passwordText);
   };
 
   return (
