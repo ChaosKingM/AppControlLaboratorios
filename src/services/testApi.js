@@ -1,25 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store'
 import api from './api';
 
-export const probarClienteHTTP = async () => {
+export const probarClienteHTTP = async (email='',password='') => {
   try {
     // JWT Doble que viaja en el camino
-    await AsyncStorage.setItem('user_token', 'jwt_usuario_falso_777');
-    const resHeaders = await api.get('/headers');
-    console.log('Headers recibidos por el servidor:', resHeaders.data.headers);
-    // "X-Api-Token" y "Authorization: Bearer jwt_usuario_falso_999"
+    //await AsyncStorage.setItem('user_token', 'jwt_usuario_falso_777');
+    const login = await api.post('/api/auth/login', {
+      email: email,
+      password: password
+    });
+    console.log(login.data.user);
+    //await SecureStore.setItemAsync('user_token', login.data.token);
 
-    // 403 Forbidden simulado con alert. alert
-    await api.get('/status/403');
-  } catch (error) {
-    console.log('Error de 403:', error.response?.status);
-  }
+    await AsyncStorage.setItem('user_data', JSON.stringify(login.data.user))
 
-  try {
-    // PRUEBA 3: Simular un 401 Unauthorized (debe borrar user_token de AsyncStorage)
-    await api.get('/status/401');
   } catch (error) {
-    const tokenRestante = await AsyncStorage.getItem('user_token');
-    console.log('Token después del 401 (debe ser null):', tokenRestante);
+    console.log(error)
   }
 };

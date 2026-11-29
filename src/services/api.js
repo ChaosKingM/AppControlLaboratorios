@@ -1,5 +1,5 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store'
 import { Alert } from 'react-native';
 
 console.log(axios.isCancel('something'))
@@ -19,7 +19,7 @@ api.interceptors.request.use(
         config.headers['x-api-token'] = process.env.EXPO_PUBLIC_API_APP_TOKEN;
 
         
-        const userToken = await AsyncStorage.getItem(`user_token`)
+        const userToken = await SecureStore.getItemAsync('user_token')
         if(userToken) {
             config.headers.Authorization = `Bearer ${userToken}`
         }
@@ -36,7 +36,7 @@ api.interceptors.response.use(
         const status = error.response?.status;
 
         if(status === 401) {
-            await AsyncStorage.removeItem('user_token');
+            await SecureStore.deleteItemAsync('user_token');
             console.log('Redirigir al login')
         };
 
