@@ -1,9 +1,15 @@
 import {Text, Pressable, StyleSheet} from 'react-native';
 
 
-export default function Button({title = 'Botón', onPress, style}) {
+export default function Button({title = 'Botón', onPress, style, disabled = false}) {
     return (
-        <Pressable style={[styles.button, style]} onPress={onPress}>
+        <Pressable
+            style={[styles.button, disabled && styles.buttonDisabled, style]}
+            onPress={onPress}
+            disabled={disabled}
+            accessibilityRole='button'
+            accessibilityState={{ disabled }}
+        >
             <Text style={[styles.text]}>{title}</Text>
         </Pressable>
     )
@@ -19,6 +25,9 @@ const styles = StyleSheet.create({
         borderRadius: 9999,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    buttonDisabled: {
+        opacity: 0.7,
     },
     text: {
     color: '#FFFFFF',
