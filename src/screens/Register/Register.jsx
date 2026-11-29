@@ -4,10 +4,13 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './RegisterStyles';
+import { registerRequest } from '../../services/auth';
 import HeroMarca from '../../components/LoginRegister/HeroMarca';
 import DefaultTextField from '../../components/common/TextField';
 import Button from '../../components/common/Button';
 import AccountText from '../../components/LoginRegister/AccountText';
+import FormAlert from '../../components/common/FormAlert';
+import BottomSheetModal from '../../components/common/BottomSheetModal';
 import { formatEmail, validateRegisterForm } from '../../utils/validations';
 
 export default function RegisterScreen() {
@@ -17,13 +20,24 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
+  const handleGoToLogin = () => {
+    setShowSuccessModal(false);
+    navigation.navigate('Login');
+  };
+
   const clearFieldError = (field) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+    if (apiError) {
+      setApiError('');
     }
   };
 
@@ -53,7 +67,7 @@ export default function RegisterScreen() {
     clearFieldError('confirmPassword');
   };
 
-  const register = () => {
+  const register = async () => {
     const { isValid, errors: nextErrors } = validateRegisterForm({
       fullName,
       matricula,
@@ -63,18 +77,30 @@ export default function RegisterScreen() {
     });
 
     setErrors(nextErrors);
+    setApiError('');
+
     if (!isValid) {
       return;
     }
 
-    const payload = {
-      nombreCompleto: fullName.trim(),
-      matricula: matricula.trim(),
-      email: formatEmail(email),
-    };
+    setIsSubmitting(true);
+    try {
+      await registerRequest({
+        nombre: fullName.trim(),
+        matricula: matricula.trim(),
+        email: formatEmail(email),
+        password,
+      });
 
-    // TODO: Conectar con el endpoint de registro (ej. POST /api/auth/register) usando payload y password.
-    console.log('Registro validado:', payload);
+      setShowSuccessModal(true);
+    } catch (error) {
+      if (error?.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...error.fieldErrors }));
+      }
+      setApiError(error?.message || 'No se pudo completar el registro. Intenta de nuevo.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -124,8 +150,8 @@ export default function RegisterScreen() {
           setText={handleMatriculaChange}
           isError={Boolean(errors.matricula)}
           errorText={errors.matricula || ''}
-          keyboardType='number-pad'
-          autoCapitalize='none'
+          autoCapitalize='characters'
+          autoCorrect={false}
           returnKeyType='next'
         />
 
@@ -174,7 +200,14 @@ export default function RegisterScreen() {
           returnKeyType='done'
         />
 
-        <Button title='Crear cuenta' onPress={register} style={styles.submitButton} />
+        <FormAlert message={apiError} type='error' />
+
+        <Button
+          title={isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
+          onPress={register}
+          style={styles.submitButton}
+          disabled={isSubmitting}
+        />
 
         <AccountText
           questionText='¿Ya tienes cuenta?'
@@ -182,6 +215,17 @@ export default function RegisterScreen() {
           action={() => navigation.navigate('Login')}
         />
       </ScrollView>
+
+      <BottomSheetModal
+        visible={showSuccessModal}
+        onClose={handleGoToLogin}
+        variant='success'
+        title='Cuenta creada'
+        description='Tu registro se completó correctamente. Ya puedes iniciar sesión con tu correo institucional y contraseña.'
+        primaryText='Ir a iniciar sesión'
+        showPrimaryArrow={true}
+        onPrimaryPress={handleGoToLogin}
+      />
     </KeyboardAvoidingView>
   );
 }

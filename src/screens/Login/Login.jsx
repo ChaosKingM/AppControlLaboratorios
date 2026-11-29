@@ -4,25 +4,32 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './LoginStyles';
-import { Login } from '../../services/auth';
+import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/common/Button';
 import DefaultTextField from '../../components/common/TextField';
 import HeroMarca from '../../components/LoginRegister/HeroMarca';
 import AccountText from '../../components/LoginRegister/AccountText';
 import Advice from '../../components/common/Advice';
+import FormAlert from '../../components/common/FormAlert';
 import { formatEmail, validateLoginForm } from '../../utils/validations';
 
 export default function LoginScreen() {
   const [emailText, setEmailText] = useState('');
   const [passwordText, setPasswordText] = useState('');
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { signIn } = useAuth();
 
   const clearFieldError = (field) => {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+    if (apiError) {
+      setApiError('');
     }
   };
 
@@ -36,18 +43,30 @@ export default function LoginScreen() {
     clearFieldError('password');
   };
 
-  const login = () => {
+  const login = async () => {
     const { isValid, errors: nextErrors } = validateLoginForm({
       email: emailText,
       password: passwordText,
     });
 
     setErrors(nextErrors);
+    setApiError('');
+
     if (!isValid) {
       return;
     }
 
-    Login(formatEmail(emailText), passwordText);
+    setIsSubmitting(true);
+    try {
+      await signIn(formatEmail(emailText), passwordText);
+    } catch (error) {
+      if (error?.fieldErrors && Object.keys(error.fieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...error.fieldErrors }));
+      }
+      setApiError(error?.message || 'No se pudo iniciar sesión. Intenta de nuevo.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -101,7 +120,13 @@ export default function LoginScreen() {
           returnKeyType='done'
         />
 
-        <Button title='Iniciar sesión' onPress={login} />
+        <FormAlert message={apiError} type='error' />
+
+        <Button
+          title={isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
+          onPress={login}
+          disabled={isSubmitting}
+        />
 
         <AccountText
           questionText='¿No tienes cuenta?'
