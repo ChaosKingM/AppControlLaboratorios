@@ -31,6 +31,16 @@ export const getLaboratories = async () => {
   }
 };
 
+//Endpoint para traer la computadora en especifico para obtener información a detalle
+export const getComputerById = async (computerId) => {
+  try {
+    const response = await api.get(`/api/labs/computers/${computerId}`);
+    return response.data;
+  } catch (error) {
+    throw parseApiError(error, 'No se pudo consultar el detalle del equipo.');
+  }
+};
+
 export const getActiveAssignments = async ({ laboratorio = '' } = {}) => {
   try {
     //Buscando en especial el que tenga el estatus de asignado y si hay laboratorio se le asigna
