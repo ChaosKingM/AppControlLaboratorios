@@ -12,6 +12,10 @@ const TAB_CONFIG = {
     label: 'Mi sesión',
     icon: 'clock-outline',
   },
+  Admin: {
+    label: 'Admin',
+    icon: 'shield-account-outline',
+  },
 };
 
 export default function MainTabBar({ state, descriptors, navigation }) {
