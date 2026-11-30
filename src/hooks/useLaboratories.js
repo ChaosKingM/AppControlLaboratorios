@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import {
   getActiveAssignments,
@@ -78,9 +79,11 @@ export default function useLaboratories() {
   );
 
   //Cada vez que se abre se reinicia todo, así que no hay problema de que se dejen espacios llenos
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [fetchData])
+  );
 
   const labOptions = useMemo(() => buildLabOptions(laboratories), [laboratories]);
   const gridData = useMemo(() => padGridData(computers), [computers]);

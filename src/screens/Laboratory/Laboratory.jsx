@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FlatList, RefreshControl, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { styles } from './LaboratoryStyles';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import useLaboratories from '../../hooks/useLaboratories';
 import { STATUS_OPTIONS } from '../../utils/laboratory';
 import AppHeader from '../../components/common/AppHeader';
-import BottomSheetModal from '../../components/common/BottomSheetModal';
+import AccessibilityFab from '../../components/common/AccessibilityFab';
 import ComputerCard from '../../components/Laboratory/ComputerCard';
 import FilterSelectModal from '../../components/Laboratory/FilterSelectModal';
 import LaboratoryFiltersHeader from '../../components/Laboratory/LaboratoryFiltersHeader';
 import LaboratoryStateView from '../../components/Laboratory/LaboratoryStateView';
 
 export default function LaboratoryScreen() {
-  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
+  const { colors } = useAccessibility();
   const {
     gridData,
     labOptions,
@@ -34,10 +35,13 @@ export default function LaboratoryScreen() {
   } = useLaboratories();
 
   const [openPicker, setOpenPicker] = useState(null); // 'lab' | 'status' | null
-  const [showSessionModal, setShowSessionModal] = useState(false);
 
-  const handleSelectComputer = () => {
-    // TODO: Navegar a la pantalla de detalle/asignación individual de la computadora.
+  const handleSelectComputer = (computer) => {
+    navigation.navigate('AssignEquipment', { computer });
+  };
+
+  const handleGoToMySession = () => {
+    navigation.navigate('MySession');
   };
 
   const renderItem = ({ item }) => {
@@ -49,7 +53,7 @@ export default function LaboratoryScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.canvas }]}>
       <AppHeader />
 
       <FlatList
@@ -60,7 +64,7 @@ export default function LaboratoryScreen() {
         ListHeaderComponent={
           <LaboratoryFiltersHeader
             activeAssignment={activeAssignment}
-            onPressActiveSession={() => setShowSessionModal(true)}
+            onPressActiveSession={handleGoToMySession}
             selectedLab={selectedLab}
             selectedStatus={selectedStatus}
             selectedStatusLabel={selectedStatusLabel}
@@ -85,50 +89,13 @@ export default function LaboratoryScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refresh}
-            tintColor='#8A151B'
-            colors={['#8A151B']}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
           />
         }
       />
 
-      {/* Navegación inferior temporal (se reemplazará por BottomTabNavigator en BrowserRoutes.jsx al crear Mi sesión) */}
-      <View style={styles.bottomNav}>
-        <View style={styles.divider} />
-        <View
-          style={[
-            styles.bottomNavRow,
-            { paddingBottom: Math.max(insets.bottom, 10) },
-          ]}
-        >
-          <Pressable
-            style={styles.navTab}
-            onPress={refresh}
-            accessibilityRole='tab'
-            accessibilityState={{ selected: true }}
-          >
-            <View style={[styles.navPill, styles.navPillActive]}>
-              <MaterialCommunityIcons name='laptop' size={22} color='#8A151B' />
-            </View>
-            <Text style={styles.navLabelActive}>Laboratorios</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.navTab}
-            onPress={() => setShowSessionModal(true)}
-            accessibilityRole='tab'
-            accessibilityState={{ selected: false }}
-          >
-            <View style={styles.navPill}>
-              <MaterialCommunityIcons
-                name='clock-outline'
-                size={22}
-                color='#525260'
-              />
-            </View>
-            <Text style={styles.navLabelInactive}>Mi sesión</Text>
-          </Pressable>
-        </View>
-      </View>
+      <AccessibilityFab />
 
       <FilterSelectModal
         visible={openPicker === 'lab'}
@@ -146,26 +113,6 @@ export default function LaboratoryScreen() {
         selectedValue={selectedStatus}
         onSelect={setSelectedStatus}
         onClose={() => setOpenPicker(null)}
-      />
-
-      <BottomSheetModal
-        visible={showSessionModal}
-        onClose={() => setShowSessionModal(false)}
-        dismissOnBackdrop={true}
-        variant='info'
-        iconName={activeAssignment ? 'laptop' : 'clock-outline'}
-        title={
-          activeAssignment
-            ? `Sesión activa: ${activeAssignment.pc}`
-            : 'Sin sesión activa'
-        }
-        description={
-          activeAssignment
-            ? `Laboratorio: ${activeAssignment.laboratorio}\nMateria: ${activeAssignment.materia}\nDuración estimada: ${activeAssignment.horasUso} h`
-            : 'No tienes una computadora asignada. Elige una estación disponible para comenzar.'
-        }
-        primaryText='Entendido'
-        onPrimaryPress={() => setShowSessionModal(false)}
       />
     </View>
   );
