@@ -40,6 +40,10 @@ export default function LaboratoryScreen() {
     navigation.navigate('AssignEquipment', { computer });
   };
 
+  const handleOpenComputerDetail = (computer) => {
+    navigation.navigate('ComputerDetail', { computer });
+  };
+
   const handleGoToMySession = () => {
     navigation.navigate('MySession');
   };
@@ -49,7 +53,13 @@ export default function LaboratoryScreen() {
       return <View style={styles.gridSpacer} />;
     }
 
-    return <ComputerCard computer={item} onSelect={handleSelectComputer} />;
+    return (
+      <ComputerCard
+        computer={item}
+        onSelect={handleSelectComputer}
+        onPressDetail={handleOpenComputerDetail}
+      />
+    );
   };
 
   return (
