@@ -83,3 +83,91 @@ export const releaseAssignment = async (
     throw parseApiError(error, 'No se pudo liberar el equipo.');
   }
 };
+
+export const createComputer = async ({
+  numeroInventario,
+  laboratorio,
+  especificaciones,
+  perifericosIncluidos = [],
+}) => {
+  try {
+    const response = await api.post('/api/labs/computers', {
+      numeroInventario,
+      laboratorio,
+      especificaciones,
+      perifericosIncluidos,
+    });
+    return response.data;
+  } catch (error) {
+    throw parseApiError(error, 'No se pudo registrar la computadora.');
+  }
+};
+
+export const createEquipment = async ({
+  tipo,
+  numeroSerie,
+  laboratorio,
+  descripcion = '',
+}) => {
+  try {
+    const payload = { tipo, numeroSerie, laboratorio };
+    if (descripcion.trim()) {
+      payload.descripcion = descripcion.trim();
+    }
+    const response = await api.post('/api/labs/equipment', payload);
+    return response.data;
+  } catch (error) {
+    throw parseApiError(error, 'No se pudo registrar el periférico.');
+  }
+};
+
+export const updateComputer = async (
+  computerId,
+  { laboratorio, especificaciones, perifericosIncluidos, estatus } = {}
+) => {
+  try {
+    const payload = {};
+    if (laboratorio !== undefined) payload.laboratorio = laboratorio;
+    if (especificaciones !== undefined) payload.especificaciones = especificaciones;
+    if (perifericosIncluidos !== undefined) payload.perifericosIncluidos = perifericosIncluidos;
+    if (estatus !== undefined) payload.estatus = estatus;
+
+    const response = await api.patch(`/api/labs/computers/${computerId}`, payload);
+    return response.data;
+  } catch (error) {
+    throw parseApiError(error, 'No se pudo actualizar la computadora.');
+  }
+};
+
+export const getEquipment = async ({ laboratorio = '', tipo = '', estatus = '' } = {}) => {
+  try {
+    const params = {};
+    if (laboratorio) params.laboratorio = laboratorio;
+    if (tipo) params.tipo = tipo;
+    if (estatus) params.estatus = estatus;
+
+    const response = await api.get('/api/labs/equipment', { params });
+    return Array.isArray(response.data) ? response.data : [];
+  } catch (error) {
+    throw parseApiError(error, 'No pudimos cargar los periféricos. Intenta de nuevo.');
+  }
+};
+
+export const updateEquipment = async (
+  equipmentId,
+  { tipo, numeroSerie, laboratorio, descripcion, estatus } = {}
+) => {
+  try {
+    const payload = {};
+    if (tipo !== undefined) payload.tipo = tipo;
+    if (numeroSerie !== undefined) payload.numeroSerie = numeroSerie;
+    if (laboratorio !== undefined) payload.laboratorio = laboratorio;
+    if (descripcion !== undefined) payload.descripcion = descripcion;
+    if (estatus !== undefined) payload.estatus = estatus;
+
+    const response = await api.patch(`/api/labs/equipment/${equipmentId}`, payload);
+    return response.data;
+  } catch (error) {
+    throw parseApiError(error, 'No se pudo actualizar el periférico.');
+  }
+};
