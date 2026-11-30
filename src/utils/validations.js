@@ -1,5 +1,18 @@
 export const ALLOWED_EMAIL_DOMAINS = ['@utr.edu.mx', '@equipo-c2.utr'];
 export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_HOURS_USAGE = 0.5;
+export const MAX_HOURS_USAGE = 12;
+export const HOURS_STEP = 0.5;
+export const MIN_FAILURE_DESCRIPTION_LENGTH = 5;
+
+//Presets for the peripherals that are related to a pc
+export const FAILURE_PRESETS = [
+  { id: 'Teclado', label: 'Teclado', defaultDescription: 'Falla en el teclado del equipo.' },
+  { id: 'Mouse', label: 'Mouse', defaultDescription: 'Falla en el mouse del equipo.' },
+  { id: 'Monitor', label: 'Monitor', defaultDescription: 'Falla en el monitor del equipo.' },
+  { id: 'Sin red', label: 'Sin red', defaultDescription: 'El equipo no tiene conexión a red.' },
+  { id: 'Otro', label: 'Otro', defaultDescription: '' },
+];
 
 export const formatEmail = (email = '') => email.toLocaleLowerCase().trim();
 
@@ -116,6 +129,84 @@ export const validateRegisterForm = ({
 
   const confirmPasswordError = validateConfirmPassword(password, confirmPassword);
   if (confirmPasswordError) errors.confirmPassword = confirmPasswordError;
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+//Validate the materia to not typing some shit
+export const validateMateria = (materia = '') => {
+  const trimmed = materia.trim();
+
+  if (!trimmed) {
+    return 'Por favor escribe el nombre de la materia.';
+  }
+
+  if (trimmed.length < 2) {
+    return 'La materia debe tener al menos 2 caracteres.';
+  }
+
+  return '';
+};
+
+//You must write a minimal amount of hours usage
+export const validateHoursUsage = (horasUso) => {
+  const numericHours = Number(horasUso);
+
+  if (!Number.isFinite(numericHours) || numericHours < MIN_HOURS_USAGE) {
+    return `Ingresa una cantidad de horas de al menos ${MIN_HOURS_USAGE} h.`;
+  }
+
+  if (numericHours > MAX_HOURS_USAGE) {
+    return `El tiempo máximo permitido es de ${MAX_HOURS_USAGE} horas.`;
+  }
+
+  return '';
+};
+
+//You must write a valid materia or hour or it will fail
+export const validateAssignForm = ({ materia = '', horasUso = 0 }) => {
+  const errors = {};
+
+  const materiaError = validateMateria(materia);
+  if (materiaError) errors.materia = materiaError;
+
+  const hoursError = validateHoursUsage(horasUso);
+  if (hoursError) errors.horasUso = hoursError;
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+//To check that the user really answers something in the checkbox of the description
+export const validateFailureDescription = (reporteFalla = false, descripcionFalla = '') => {
+  if (!reporteFalla) {
+    return '';
+  }
+
+  const trimmed = descripcionFalla.trim();
+
+  if (!trimmed) {
+    return 'Describe la falla encontrada antes de liberar el equipo.';
+  }
+
+  if (trimmed.length < MIN_FAILURE_DESCRIPTION_LENGTH) {
+    return `La descripción debe tener al menos ${MIN_FAILURE_DESCRIPTION_LENGTH} caracteres.`;
+  }
+
+  return '';
+};
+
+// To check that the realeeseform didnt had any error while typing the description
+export const validateReleaseForm = ({ reporteFalla = false, descripcionFalla = '' }) => {
+  const errors = {};
+
+  const descriptionError = validateFailureDescription(reporteFalla, descripcionFalla);
+  if (descriptionError) errors.descripcionFalla = descriptionError;
 
   return {
     isValid: Object.keys(errors).length === 0,
