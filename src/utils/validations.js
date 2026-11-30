@@ -4,6 +4,8 @@ export const MIN_HOURS_USAGE = 0.5;
 export const MAX_HOURS_USAGE = 12;
 export const HOURS_STEP = 0.5;
 export const MIN_FAILURE_DESCRIPTION_LENGTH = 5;
+export const VALID_COMPUTER_EDIT_STATUSES = ['DISPONIBLE', 'MANTENIMIENTO'];
+export const VALID_EQUIPMENT_STATUSES = ['DISPONIBLE', 'EN_USO', 'MANTENIMIENTO', 'BAJA'];
 
 //Presets for the peripherals that are related to a pc
 export const FAILURE_PRESETS = [
@@ -207,6 +209,116 @@ export const validateReleaseForm = ({ reporteFalla = false, descripcionFalla = '
 
   const descriptionError = validateFailureDescription(reporteFalla, descripcionFalla);
   if (descriptionError) errors.descripcionFalla = descriptionError;
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+export const validateComputerForm = ({
+  numeroInventario = '',
+  laboratorio = '',
+  especificaciones = '',
+}) => {
+  const errors = {};
+  const trimmedInv = numeroInventario.trim();
+  const trimmedLab = laboratorio.trim();
+  const trimmedSpecs = especificaciones.trim();
+
+  if (!trimmedInv) {
+    errors.numeroInventario = 'Escribe el número de inventario (ej. UTR-PC-09).';
+  } else if (trimmedInv.length < 3) {
+    errors.numeroInventario = 'El número de inventario debe tener al menos 3 caracteres.';
+  }
+
+  if (!trimmedLab) {
+    errors.laboratorio = 'Selecciona un laboratorio.';
+  }
+
+  if (!trimmedSpecs) {
+    errors.especificaciones = 'Escribe las especificaciones técnicas.';
+  } else if (trimmedSpecs.length < 4) {
+    errors.especificaciones = 'Ingresa especificaciones más descriptivas.';
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+export const validateEquipmentForm = ({
+  tipo = '',
+  numeroSerie = '',
+  laboratorio = '',
+}) => {
+  const errors = {};
+  const trimmedType = tipo.trim();
+  const trimmedSerial = numeroSerie.trim();
+  const trimmedLab = laboratorio.trim();
+
+  if (!trimmedType) {
+    errors.tipo = 'Selecciona el tipo de equipo.';
+  }
+
+  if (!trimmedSerial) {
+    errors.numeroSerie = 'Escribe el número de serie (ej. PROY-2026-001).';
+  } else if (trimmedSerial.length < 3) {
+    errors.numeroSerie = 'El número de serie debe tener al menos 3 caracteres.';
+  }
+
+  if (!trimmedLab) {
+    errors.laboratorio = 'Selecciona un laboratorio.';
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+export const validateEditComputerForm = ({
+  laboratorio = '',
+  especificaciones = '',
+  estatus = '',
+}) => {
+  const errors = {};
+  const trimmedLab = laboratorio.trim();
+  const trimmedSpecs = especificaciones.trim();
+
+  if (!trimmedLab) {
+    errors.laboratorio = 'Selecciona un laboratorio.';
+  }
+
+  if (!trimmedSpecs) {
+    errors.especificaciones = 'Escribe las especificaciones técnicas.';
+  } else if (trimmedSpecs.length < 4) {
+    errors.especificaciones = 'Ingresa especificaciones más descriptivas.';
+  }
+
+  if (estatus && !VALID_COMPUTER_EDIT_STATUSES.includes(estatus)) {
+    errors.estatus = 'Solo puedes cambiar entre Disponible o Mantenimiento.';
+  }
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};
+
+export const validateEditEquipmentForm = ({
+  tipo = '',
+  numeroSerie = '',
+  laboratorio = '',
+  estatus = '',
+}) => {
+  const base = validateEquipmentForm({ tipo, numeroSerie, laboratorio });
+  const errors = { ...base.errors };
+
+  if (!estatus || !VALID_EQUIPMENT_STATUSES.includes(estatus)) {
+    errors.estatus = 'Selecciona un estatus válido para el periférico.';
+  }
 
   return {
     isValid: Object.keys(errors).length === 0,
