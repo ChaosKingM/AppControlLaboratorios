@@ -1,36 +1,48 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { useAccessibility } from '../../context/AccessibilityContext';
 
-export default function AccountText({action, questionText='', redirectText=''}){
-    return(
-        <View style={styles.container}>
-            <Text style={styles.questionText}>{questionText}</Text>
-            <Pressable onPress={action}>
-                <Text style={styles.redirectText}>{redirectText}</Text>
-            </Pressable>
-        </View>
-    )
+export default function AccountText({ action, questionText = '', redirectText = '' }) {
+  const { colors, scaleFont } = useAccessibility();
+
+  return (
+    <View style={styles.container}>
+      <Text
+        style={[
+          styles.questionText,
+          { color: colors.secondary, fontSize: scaleFont(14) },
+        ]}
+      >
+        {questionText}
+      </Text>
+      <Pressable onPress={action} accessibilityRole='button'>
+        <Text
+          style={[
+            styles.redirectText,
+            { color: colors.accent, fontSize: scaleFont(14) },
+          ]}
+        >
+          {redirectText}
+        </Text>
+      </Pressable>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container:{
-        alignSelf: 'stretch',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexDirection: 'row',
-        gap:6
-    },
-    questionText:{
-        fontFamily: 'Inter_400Regular',
-        fontSize:14,
-        lineHeight:20,
-        color: '#525260'
-    },
-    redirectText:{
-        fontFamily: 'Inter_600SemiBold',
-        fontSize:14,
-        lineHeight:20,
-        color: '#3460DB'
-    }
-})
+  container: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  questionText: {
+    fontFamily: 'Inter_400Regular',
+    lineHeight: 20,
+  },
+  redirectText: {
+    fontFamily: 'Inter_600SemiBold',
+    lineHeight: 20,
+  },
+});

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './LoginStyles';
 import { useAuth } from '../../context/AuthContext';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import Button from '../../components/common/Button';
 import DefaultTextField from '../../components/common/TextField';
 import HeroMarca from '../../components/LoginRegister/HeroMarca';
@@ -23,6 +24,8 @@ export default function LoginScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
+  const { colors, isDark } = useAccessibility();
+  const screenBg = isDark ? colors.canvas : colors.card;
 
   const clearFieldError = (field) => {
     if (errors[field]) {
@@ -70,9 +73,9 @@ export default function LoginScreen() {
   };
 
   return (
-    // Contenedor blanco
+    // Contenedor principal adaptado al tema
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: screenBg }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       {/* Contenedor rojo superior */}
@@ -85,7 +88,7 @@ export default function LoginScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.bodyContainer,
-          { paddingBottom: Math.max(insets.bottom, 24) },
+          { backgroundColor: screenBg, paddingBottom: Math.max(insets.bottom, 24) },
         ]}
         keyboardShouldPersistTaps='handled'
         showsVerticalScrollIndicator={false}
@@ -93,7 +96,7 @@ export default function LoginScreen() {
         <DefaultTextField
           placeholder='nombre@utr.edu.mx'
           upTitle='Correo electrónico *'
-          icono={<MaterialCommunityIcons name='email-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='email-outline' size={20} color={colors.secondary} />}
           text={emailText}
           setText={handleEmailChange}
           isError={Boolean(errors.email)}
@@ -108,7 +111,7 @@ export default function LoginScreen() {
         <DefaultTextField
           placeholder='••••••••'
           upTitle='Contraseña *'
-          icono={<MaterialCommunityIcons name='lock-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='lock-outline' size={20} color={colors.secondary} />}
           isPassword={true}
           text={passwordText}
           setText={handlePasswordChange}

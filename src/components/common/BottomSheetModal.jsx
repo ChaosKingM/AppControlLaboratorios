@@ -1,24 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-
-const VARIANT_CONFIG = {
-  success: {
-    badgeBg: '#E7F8F0',
-    iconColor: '#12B76A',
-    defaultIcon: 'check-circle-outline',
-  },
-  danger: {
-    badgeBg: '#FCEBEC',
-    iconColor: '#8A151B',
-    defaultIcon: 'alert-circle-outline',
-  },
-  info: {
-    badgeBg: '#EBF0FF',
-    iconColor: '#3460DB',
-    defaultIcon: 'information-outline',
-  },
-};
+import { useAccessibility } from '../../context/AccessibilityContext';
 
 export default function BottomSheetModal({
   visible = false,
@@ -35,7 +18,27 @@ export default function BottomSheetModal({
   onSecondaryPress,
 }) {
   const insets = useSafeAreaInsets();
-  const palette = VARIANT_CONFIG[variant] || VARIANT_CONFIG.success;
+  const { colors, scaleFont } = useAccessibility();
+
+  const variantMap = {
+    success: {
+      badgeBg: colors.greenFill,
+      iconColor: colors.greenDot,
+      defaultIcon: 'check-circle-outline',
+    },
+    danger: {
+      badgeBg: colors.rose,
+      iconColor: colors.primaryOnSoft,
+      defaultIcon: 'alert-circle-outline',
+    },
+    info: {
+      badgeBg: colors.royal,
+      iconColor: colors.accent,
+      defaultIcon: 'information-outline',
+    },
+  };
+
+  const palette = variantMap[variant] || variantMap.success;
   const resolvedIcon = iconName || palette.defaultIcon;
 
   return (
@@ -56,11 +59,14 @@ export default function BottomSheetModal({
         <View
           style={[
             styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, 24) },
+            {
+              backgroundColor: colors.card,
+              paddingBottom: Math.max(insets.bottom, 24),
+            },
           ]}
         >
           <View style={styles.handleWrap}>
-            <View style={styles.handleBar} />
+            <View style={[styles.handleBar, { backgroundColor: colors.outline }]} />
           </View>
 
           <View style={[styles.iconBadge, { backgroundColor: palette.badgeBg }]}>
@@ -71,22 +77,29 @@ export default function BottomSheetModal({
             />
           </View>
 
-          <Text style={styles.title}>{title}</Text>
+          <Text style={[styles.title, { color: colors.text, fontSize: scaleFont(20) }]}>
+            {title}
+          </Text>
 
           {Boolean(description) && (
-            <Text style={styles.description}>{description}</Text>
+            <Text style={[styles.description, { color: colors.secondary, fontSize: scaleFont(14) }]}>
+              {description}
+            </Text>
           )}
 
           <View style={styles.actionsWrap}>
             <Pressable
               style={({ pressed }) => [
                 styles.primaryButton,
+                { backgroundColor: colors.primary },
                 pressed && styles.buttonPressed,
               ]}
               onPress={onPrimaryPress}
               accessibilityRole='button'
             >
-              <Text style={styles.primaryButtonText}>{primaryText}</Text>
+              <Text style={[styles.primaryButtonText, { fontSize: scaleFont(14) }]}>
+                {primaryText}
+              </Text>
               {showPrimaryArrow && (
                 <MaterialCommunityIcons
                   name='arrow-right'
@@ -100,12 +113,20 @@ export default function BottomSheetModal({
               <Pressable
                 style={({ pressed }) => [
                   styles.secondaryButton,
+                  { backgroundColor: colors.disabledFill },
                   pressed && styles.buttonPressed,
                 ]}
                 onPress={onSecondaryPress || onClose}
                 accessibilityRole='button'
               >
-                <Text style={styles.secondaryButtonText}>{secondaryText}</Text>
+                <Text
+                  style={[
+                    styles.secondaryButtonText,
+                    { color: colors.secondary, fontSize: scaleFont(14) },
+                  ]}
+                >
+                  {secondaryText}
+                </Text>
               </Pressable>
             )}
           </View>

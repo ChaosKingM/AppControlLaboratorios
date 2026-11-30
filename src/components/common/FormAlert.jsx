@@ -1,24 +1,30 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAccessibility } from '../../context/AccessibilityContext';
 
 export default function FormAlert({ message = '', type = 'error' }) {
+  const { colors, scaleFont } = useAccessibility();
+
   if (!message) {
     return null;
   }
 
   const isSuccess = type === 'success';
+  const backgroundColor = isSuccess ? colors.greenFill : colors.redFill;
+  const borderColor = isSuccess ? colors.greenDot : colors.redDot;
+  const textColor = isSuccess ? colors.greenText : colors.redText;
 
   return (
     <View
-      style={[styles.container, isSuccess ? styles.successContainer : styles.errorContainer]}
+      style={[styles.container, { backgroundColor, borderColor }]}
       accessibilityRole='alert'
     >
       <MaterialCommunityIcons
         name={isSuccess ? 'check-circle-outline' : 'alert-circle-outline'}
         size={20}
-        color={isSuccess ? '#12B76A' : '#F04438'}
+        color={borderColor}
       />
-      <Text style={[styles.text, isSuccess ? styles.successText : styles.errorText]}>
+      <Text style={[styles.text, { color: textColor, fontSize: scaleFont(13) }]}>
         {message}
       </Text>
     </View>
@@ -36,24 +42,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
   },
-  errorContainer: {
-    backgroundColor: '#FEECEB',
-    borderColor: '#F04438',
-  },
-  successContainer: {
-    backgroundColor: '#E7F8F0',
-    borderColor: '#12B76A',
-  },
   text: {
     flex: 1,
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 13,
     lineHeight: 18,
-  },
-  errorText: {
-    color: '#B42318',
-  },
-  successText: {
-    color: '#067647',
   },
 });

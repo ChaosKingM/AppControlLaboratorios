@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import BottomSheetModal from './BottomSheetModal';
 
 export default function AppHeader({
@@ -12,6 +13,7 @@ export default function AppHeader({
   showLogout = true,
 }) {
   const { user, logout } = useAuth();
+  const { colors, scaleFont } = useAccessibility();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const resolvedSubtitle =
@@ -24,17 +26,19 @@ export default function AppHeader({
 
   return (
     <>
-      <SafeAreaView edges={['top']} style={styles.safeArea}>
+      <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: colors.card }]}>
         <View style={styles.row}>
           <View style={styles.left}>
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badgeText}</Text>
+            <View style={[styles.badge, { backgroundColor: colors.rose }]}>
+              <Text style={[styles.badgeText, { color: colors.primaryOnSoft, fontSize: scaleFont(11) }]}>
+                {badgeText}
+              </Text>
             </View>
             <View style={styles.textWrap}>
-              <Text style={styles.title} numberOfLines={1}>
+              <Text style={[styles.title, { color: colors.text, fontSize: scaleFont(15) }]} numberOfLines={1}>
                 {title}
               </Text>
-              <Text style={styles.subtitle} numberOfLines={1}>
+              <Text style={[styles.subtitle, { color: colors.secondary, fontSize: scaleFont(12) }]} numberOfLines={1}>
                 {resolvedSubtitle}
               </Text>
             </View>
@@ -44,18 +48,21 @@ export default function AppHeader({
             <Pressable
               style={({ pressed }) => [
                 styles.logoutButton,
+                { backgroundColor: colors.rose },
                 pressed && styles.logoutButtonPressed,
               ]}
               onPress={() => setShowLogoutModal(true)}
               accessibilityRole='button'
               accessibilityLabel='Cerrar sesión'
             >
-              <MaterialCommunityIcons name='logout' size={16} color='#8A151B' />
-              <Text style={styles.logoutText}>Salir</Text>
+              <MaterialCommunityIcons name='logout' size={16} color={colors.primaryOnSoft} />
+              <Text style={[styles.logoutText, { color: colors.primaryOnSoft, fontSize: scaleFont(12) }]}>
+                Salir
+              </Text>
             </Pressable>
           )}
         </View>
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: colors.divider }]} />
       </SafeAreaView>
 
       {showLogout && (

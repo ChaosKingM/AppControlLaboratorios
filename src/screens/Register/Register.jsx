@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { styles } from './RegisterStyles';
 import { registerRequest } from '../../services/auth';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import HeroMarca from '../../components/LoginRegister/HeroMarca';
 import DefaultTextField from '../../components/common/TextField';
 import Button from '../../components/common/Button';
@@ -26,6 +27,8 @@ export default function RegisterScreen() {
 
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { colors, isDark } = useAccessibility();
+  const screenBg = isDark ? colors.canvas : colors.card;
 
   const handleGoToLogin = () => {
     setShowSuccessModal(false);
@@ -105,7 +108,7 @@ export default function RegisterScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: screenBg }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       {/* Contenedor rojo superior */}
@@ -118,7 +121,7 @@ export default function RegisterScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.bodyContainer,
-          { paddingBottom: Math.max(insets.bottom, 16) + 8 },
+          { backgroundColor: screenBg, paddingBottom: Math.max(insets.bottom, 16) + 8 },
         ]}
         keyboardShouldPersistTaps='handled'
         showsVerticalScrollIndicator={false}
@@ -126,7 +129,7 @@ export default function RegisterScreen() {
         <DefaultTextField
           placeholder='Ej. Luis Gómez'
           upTitle='Nombre completo *'
-          icono={<MaterialCommunityIcons name='account-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='account-outline' size={20} color={colors.secondary} />}
           text={fullName}
           setText={handleFullNameChange}
           isError={Boolean(errors.fullName)}
@@ -143,7 +146,7 @@ export default function RegisterScreen() {
             <MaterialCommunityIcons
               name='badge-account-horizontal-outline'
               size={20}
-              color='#525260'
+              color={colors.secondary}
             />
           }
           text={matricula}
@@ -158,7 +161,7 @@ export default function RegisterScreen() {
         <DefaultTextField
           placeholder='nombre@utr.edu.mx'
           upTitle='Correo institucional *'
-          icono={<MaterialCommunityIcons name='email-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='email-outline' size={20} color={colors.secondary} />}
           text={email}
           setText={handleEmailChange}
           isError={Boolean(errors.email)}
@@ -173,7 +176,7 @@ export default function RegisterScreen() {
         <DefaultTextField
           placeholder='••••••••'
           upTitle='Contraseña *'
-          icono={<MaterialCommunityIcons name='lock-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='lock-outline' size={20} color={colors.secondary} />}
           isPassword={true}
           text={password}
           setText={handlePasswordChange}
@@ -188,7 +191,7 @@ export default function RegisterScreen() {
         <DefaultTextField
           placeholder='Repite tu contraseña'
           upTitle='Confirmar contraseña *'
-          icono={<MaterialCommunityIcons name='lock-outline' size={20} color='#525260' />}
+          icono={<MaterialCommunityIcons name='lock-outline' size={20} color={colors.secondary} />}
           isPassword={true}
           text={confirmPassword}
           setText={handleConfirmPasswordChange}

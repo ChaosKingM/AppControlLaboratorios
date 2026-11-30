@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAccessibility } from '../../context/AccessibilityContext';
 
 export default function LaboratoryStateView({
   isLoading = false,
@@ -14,19 +15,40 @@ export default function LaboratoryStateView({
   emptyFilteredDescription = 'Ninguna estación coincide con los filtros seleccionados.',
   emptyDefaultDescription = 'No hay estaciones registradas por el momento.',
 }) {
+  const { colors, scaleFont } = useAccessibility();
+
   if (isLoading) {
     return (
-      <View style={styles.loadingCard}>
+      <View
+        style={[
+          styles.loadingCard,
+          { backgroundColor: colors.card, borderColor: colors.outline },
+        ]}
+      >
         <View style={styles.loadingHeader}>
-          <View style={styles.loadingIconBox}>
-            <ActivityIndicator size='small' color='#3460DB' />
+          <View style={[styles.loadingIconBox, { backgroundColor: colors.royal }]}>
+            <ActivityIndicator size='small' color={colors.accent} />
           </View>
-          <Text style={styles.loadingTitle}>{loadingTitle}</Text>
+          <Text
+            style={[
+              styles.loadingTitle,
+              { color: colors.text, fontSize: scaleFont(18) },
+            ]}
+          >
+            {loadingTitle}
+          </Text>
         </View>
-        <Text style={styles.loadingSubtitle}>{loadingSubtitle}</Text>
+        <Text
+          style={[
+            styles.loadingSubtitle,
+            { color: colors.secondary, fontSize: scaleFont(13) },
+          ]}
+        >
+          {loadingSubtitle}
+        </Text>
         <View style={styles.skeletonRow}>
-          <View style={styles.skeletonBarLong} />
-          <View style={styles.skeletonBarShort} />
+          <View style={[styles.skeletonBarLong, { backgroundColor: colors.disabledFill }]} />
+          <View style={[styles.skeletonBarShort, { backgroundColor: colors.disabledFill }]} />
         </View>
       </View>
     );
@@ -34,51 +56,89 @@ export default function LaboratoryStateView({
 
   if (error) {
     return (
-      <View style={styles.stateCard}>
-        <View style={styles.iconCircleError}>
-          <MaterialCommunityIcons name='wifi-off' size={32} color='#F04438' />
+      <View
+        style={[
+          styles.stateCard,
+          { backgroundColor: colors.card, borderColor: colors.outline },
+        ]}
+      >
+        <View style={[styles.iconCircleError, { backgroundColor: colors.redFill }]}>
+          <MaterialCommunityIcons name='wifi-off' size={32} color={colors.redDot} />
         </View>
-        <Text style={styles.stateTitle}>{errorTitle}</Text>
-        <Text style={styles.stateDescription}>{error}</Text>
+        <Text style={[styles.stateTitle, { color: colors.text, fontSize: scaleFont(20) }]}>
+          {errorTitle}
+        </Text>
+        <Text
+          style={[
+            styles.stateDescription,
+            { color: colors.secondary, fontSize: scaleFont(13) },
+          ]}
+        >
+          {error}
+        </Text>
         <Pressable
-          style={({ pressed }) => [styles.retryButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [
+            styles.retryButton,
+            { backgroundColor: colors.primary },
+            pressed && styles.buttonPressed,
+          ]}
           onPress={onRetry}
           accessibilityRole='button'
         >
-          <Text style={styles.buttonText}>Reintentar</Text>
+          <Text style={[styles.buttonText, { fontSize: scaleFont(14) }]}>Reintentar</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.stateCard}>
-      <View style={styles.iconCircleEmpty}>
+    <View
+      style={[
+        styles.stateCard,
+        { backgroundColor: colors.card, borderColor: colors.outline },
+      ]}
+    >
+      <View style={[styles.iconCircleEmpty, { backgroundColor: colors.royal }]}>
         <MaterialCommunityIcons
           name='magnify-remove-outline'
           size={32}
-          color='#3460DB'
+          color={colors.accent}
         />
       </View>
-      <Text style={styles.stateTitle}>{emptyTitle}</Text>
-      <Text style={styles.stateDescription}>
+      <Text style={[styles.stateTitle, { color: colors.text, fontSize: scaleFont(20) }]}>
+        {emptyTitle}
+      </Text>
+      <Text
+        style={[
+          styles.stateDescription,
+          { color: colors.secondary, fontSize: scaleFont(13) },
+        ]}
+      >
         {hasActiveFilters ? emptyFilteredDescription : emptyDefaultDescription}
       </Text>
       {hasActiveFilters ? (
         <Pressable
-          style={({ pressed }) => [styles.clearButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [
+            styles.clearButton,
+            { backgroundColor: colors.accent },
+            pressed && styles.buttonPressed,
+          ]}
           onPress={onClearFilters}
           accessibilityRole='button'
         >
-          <Text style={styles.buttonText}>Limpiar filtros</Text>
+          <Text style={[styles.buttonText, { fontSize: scaleFont(14) }]}>Limpiar filtros</Text>
         </Pressable>
       ) : (
         <Pressable
-          style={({ pressed }) => [styles.retryButton, pressed && styles.buttonPressed]}
+          style={({ pressed }) => [
+            styles.retryButton,
+            { backgroundColor: colors.primary },
+            pressed && styles.buttonPressed,
+          ]}
           onPress={onRetry}
           accessibilityRole='button'
         >
-          <Text style={styles.buttonText}>Actualizar</Text>
+          <Text style={[styles.buttonText, { fontSize: scaleFont(14) }]}>Actualizar</Text>
         </Pressable>
       )}
     </View>

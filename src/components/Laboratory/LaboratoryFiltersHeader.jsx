@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import { LEGEND_ITEMS } from '../../utils/laboratory';
 
 export default function LaboratoryFiltersHeader({
@@ -14,14 +15,19 @@ export default function LaboratoryFiltersHeader({
   onToggleLegendStatus,
   legendItems = LEGEND_ITEMS,
 }) {
+  const { colors, scaleFont } = useAccessibility();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.pageTitle}>{title}</Text>
+      <Text style={[styles.pageTitle, { color: colors.text, fontSize: scaleFont(24) }]}>
+        {title}
+      </Text>
 
       {Boolean(activeAssignment) && (
         <Pressable
           style={({ pressed }) => [
             styles.activeBanner,
+            { backgroundColor: colors.royal },
             pressed && styles.activeBannerPressed,
           ]}
           onPress={onPressActiveSession}
@@ -31,13 +37,26 @@ export default function LaboratoryFiltersHeader({
             <MaterialCommunityIcons
               name='information-outline'
               size={18}
-              color='#3460DB'
+              color={colors.accent}
             />
-            <Text style={styles.activeBannerText} numberOfLines={1}>
+            <Text
+              style={[
+                styles.activeBannerText,
+                { color: colors.accent, fontSize: scaleFont(12) },
+              ]}
+              numberOfLines={1}
+            >
               Sesión activa: {activeAssignment.pc}
             </Text>
           </View>
-          <Text style={styles.activeBannerLink}>Ver →</Text>
+          <Text
+            style={[
+              styles.activeBannerLink,
+              { color: colors.accent, fontSize: scaleFont(13) },
+            ]}
+          >
+            Ver →
+          </Text>
         </Pressable>
       )}
 
@@ -45,37 +64,49 @@ export default function LaboratoryFiltersHeader({
         <Pressable
           style={({ pressed }) => [
             styles.filterCard,
-            pressed && styles.filterCardPressed,
+            { backgroundColor: colors.card, borderColor: colors.outline },
+            pressed && { backgroundColor: colors.surface },
           ]}
           onPress={onOpenLabPicker}
           accessibilityRole='button'
           accessibilityLabel='Filtrar por laboratorio'
         >
           <View style={styles.filterTextWrap}>
-            <Text style={styles.filterLabel}>Laboratorio</Text>
-            <Text style={styles.filterValue} numberOfLines={1}>
+            <Text style={[styles.filterLabel, { color: colors.secondary, fontSize: scaleFont(10) }]}>
+              Laboratorio
+            </Text>
+            <Text
+              style={[styles.filterValue, { color: colors.text, fontSize: scaleFont(13) }]}
+              numberOfLines={1}
+            >
               {selectedLab || 'Todos'}
             </Text>
           </View>
-          <MaterialCommunityIcons name='chevron-down' size={18} color='#525260' />
+          <MaterialCommunityIcons name='chevron-down' size={18} color={colors.secondary} />
         </Pressable>
 
         <Pressable
           style={({ pressed }) => [
             styles.filterCard,
-            pressed && styles.filterCardPressed,
+            { backgroundColor: colors.card, borderColor: colors.outline },
+            pressed && { backgroundColor: colors.surface },
           ]}
           onPress={onOpenStatusPicker}
           accessibilityRole='button'
           accessibilityLabel='Filtrar por estatus'
         >
           <View style={styles.filterTextWrap}>
-            <Text style={styles.filterLabel}>Estatus</Text>
-            <Text style={styles.filterValue} numberOfLines={1}>
+            <Text style={[styles.filterLabel, { color: colors.secondary, fontSize: scaleFont(10) }]}>
+              Estatus
+            </Text>
+            <Text
+              style={[styles.filterValue, { color: colors.text, fontSize: scaleFont(13) }]}
+              numberOfLines={1}
+            >
               {selectedStatusLabel}
             </Text>
           </View>
-          <MaterialCommunityIcons name='chevron-down' size={18} color='#525260' />
+          <MaterialCommunityIcons name='chevron-down' size={18} color={colors.secondary} />
         </Pressable>
       </View>
 
@@ -90,7 +121,13 @@ export default function LaboratoryFiltersHeader({
               accessibilityRole='button'
             >
               <View style={[styles.legendDot, { backgroundColor: item.dotColor }]} />
-              <Text style={[styles.legendText, isActive && styles.legendTextActive]}>
+              <Text
+                style={[
+                  styles.legendText,
+                  { color: isActive ? colors.text : colors.secondary, fontSize: scaleFont(11) },
+                  isActive && styles.legendTextActive,
+                ]}
+              >
                 {item.label}
               </Text>
             </Pressable>
@@ -132,7 +169,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   activeBannerText: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'JetBrainsMono_500Medium',
     fontSize: 12,
     lineHeight: 16,
     color: '#3460DB',

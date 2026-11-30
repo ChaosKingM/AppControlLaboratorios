@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAccessibility } from '../../context/AccessibilityContext';
 
 export default function FilterSelectModal({
   visible = false,
@@ -11,6 +12,7 @@ export default function FilterSelectModal({
   onClose,
 }) {
   const insets = useSafeAreaInsets();
+  const { colors, scaleFont } = useAccessibility();
 
   return (
     <Modal
@@ -23,12 +25,22 @@ export default function FilterSelectModal({
       <View style={styles.backdrop}>
         <Pressable style={styles.backdropTouchArea} onPress={onClose} accessible={false} />
 
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: colors.card,
+              paddingBottom: Math.max(insets.bottom, 20),
+            },
+          ]}
+        >
           <View style={styles.handleWrap}>
-            <View style={styles.handleBar} />
+            <View style={[styles.handleBar, { backgroundColor: colors.outline }]} />
           </View>
 
-          <Text style={styles.title}>{title}</Text>
+          <Text style={[styles.title, { color: colors.text, fontSize: scaleFont(18) }]}>
+            {title}
+          </Text>
 
           <ScrollView
             style={styles.optionsList}
@@ -43,7 +55,10 @@ export default function FilterSelectModal({
                   key={option.value || '__all__'}
                   style={({ pressed }) => [
                     styles.optionRow,
-                    isSelected && styles.optionRowSelected,
+                    {
+                      backgroundColor: isSelected ? colors.rose : colors.card,
+                      borderColor: isSelected ? colors.primaryOnSoft : colors.outline,
+                    },
                     pressed && styles.optionRowPressed,
                   ]}
                   onPress={() => {
@@ -60,6 +75,10 @@ export default function FilterSelectModal({
                     <Text
                       style={[
                         styles.optionLabel,
+                        {
+                          color: isSelected ? colors.primaryOnSoft : colors.text,
+                          fontSize: scaleFont(14),
+                        },
                         isSelected && styles.optionLabelSelected,
                       ]}
                     >
@@ -68,7 +87,11 @@ export default function FilterSelectModal({
                   </View>
 
                   {isSelected && (
-                    <MaterialCommunityIcons name='check' size={20} color='#8A151B' />
+                    <MaterialCommunityIcons
+                      name='check'
+                      size={20}
+                      color={colors.primaryOnSoft}
+                    />
                   )}
                 </Pressable>
               );

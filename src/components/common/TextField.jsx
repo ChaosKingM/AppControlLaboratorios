@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {View, Text, TextInput, StyleSheet, Pressable} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useAccessibility } from '../../context/AccessibilityContext';
 
 export default function TextField({
     upTitle='Titulo de la cosa', 
@@ -15,13 +16,14 @@ export default function TextField({
     }) {
 
     const [showPassword, setShowPassword] = useState(false)
+    const { colors, scaleFont } = useAccessibility()
 
     return(
         <View style={styles.container}>
-            <Text style={styles.upperText}>{upTitle}</Text>
+            <Text style={[styles.upperText, { color: colors.secondary, fontSize: scaleFont(12) }]}>{upTitle}</Text>
 
             {/* Contenedor del input */}
-            <View style={styles.inputContainer}>
+            <View style={[styles.inputContainer, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
                 {icono}
                 <TextInput 
                 onChangeText={setText} 
@@ -29,7 +31,7 @@ export default function TextField({
                 placeholder={placeholder} 
                 placeholderTextColor='#8E8E9E'
                 secureTextEntry={isPassword && !showPassword}
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.text, fontSize: scaleFont(14) }]}
                 {...textInputProps}
                 />
 
@@ -40,7 +42,7 @@ export default function TextField({
                         accessibilityRole='button'
                         accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     >
-                        <Text style={styles.showText}>
+                        <Text style={[styles.showText, { color: colors.accent, fontSize: scaleFont(12) }]}>
                             {showPassword ? 'Ocultar' : 'Mostrar'}
                         </Text>
                     </Pressable>
@@ -49,9 +51,9 @@ export default function TextField({
             </View>
             
             {isError && (
-                <View style={styles.errorContainer}>
-                    <MaterialCommunityIcons name='close-circle-outline' size={20} color={'#ff0000ff'}/>
-                    <Text style={styles.errorText}>{errorText}</Text>
+                <View style={[styles.errorContainer, { backgroundColor: colors.redFill }]}>
+                    <MaterialCommunityIcons name='close-circle-outline' size={20} color={colors.redDot}/>
+                    <Text style={[styles.errorText, { color: colors.redText, fontSize: scaleFont(12) }]}>{errorText}</Text>
                 </View>
             )}
 
