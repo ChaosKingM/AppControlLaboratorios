@@ -39,7 +39,57 @@ export const padGridData = (computers = []) => {
   return computers;
 };
 
+//Format peripheral to accept an array with a length superior to 0
 export const formatPeripherals = (perifericos = []) =>
   Array.isArray(perifericos) && perifericos.length > 0
     ? perifericos.join(' · ')
     : 'Monitor · Teclado · Mouse';
+
+//Obtain the list of peripherals
+export const getPeripheralsList = (perifericos = []) =>
+  Array.isArray(perifericos) && perifericos.length > 0
+    ? perifericos
+    : ['Monitor', 'Teclado', 'Mouse'];
+
+// Format the hours of assigned item
+export const formatHoursLabel = (hours) => {
+  const numeric = Number(hours);
+  if (!Number.isFinite(numeric)) {
+    return '0 horas';
+  }
+  const formatted = Number.isInteger(numeric) ? String(numeric) : numeric.toFixed(1);
+  return `${formatted} ${numeric === 1 ? 'hora' : 'horas'}`;
+};
+
+const SHORT_MONTHS_ES = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+export const formatSessionStartDate = (isoDate) => {
+  if (!isoDate) {
+    return '—';
+  }
+
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+
+  const day = date.getDate();
+  const month = SHORT_MONTHS_ES[date.getMonth()];
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${day} ${month} · ${hours}:${minutes}`;
+};
