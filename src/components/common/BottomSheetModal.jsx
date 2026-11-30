@@ -10,8 +10,10 @@ export default function BottomSheetModal({
   variant = 'success',
   iconName,
   title = '',
+  pillText = '',
   description = '',
   primaryText = 'Aceptar',
+  primaryColor,
   onPrimaryPress,
   showPrimaryArrow = false,
   secondaryText = '',
@@ -31,6 +33,11 @@ export default function BottomSheetModal({
       iconColor: colors.primaryOnSoft,
       defaultIcon: 'alert-circle-outline',
     },
+    warning: {
+      badgeBg: colors.redFill,
+      iconColor: colors.redDot,
+      defaultIcon: 'alert-outline',
+    },
     info: {
       badgeBg: colors.royal,
       iconColor: colors.accent,
@@ -40,6 +47,7 @@ export default function BottomSheetModal({
 
   const palette = variantMap[variant] || variantMap.success;
   const resolvedIcon = iconName || palette.defaultIcon;
+  const resolvedPrimaryBg = primaryColor || colors.primary;
 
   return (
     <Modal
@@ -81,6 +89,19 @@ export default function BottomSheetModal({
             {title}
           </Text>
 
+          {Boolean(pillText) && (
+            <View style={[styles.contextPill, { backgroundColor: colors.redFill }]}>
+              <Text
+                style={[
+                  styles.contextPillText,
+                  { color: colors.redText, fontSize: scaleFont(12) },
+                ]}
+              >
+                {pillText}
+              </Text>
+            </View>
+          )}
+
           {Boolean(description) && (
             <Text style={[styles.description, { color: colors.secondary, fontSize: scaleFont(14) }]}>
               {description}
@@ -91,7 +112,7 @@ export default function BottomSheetModal({
             <Pressable
               style={({ pressed }) => [
                 styles.primaryButton,
-                { backgroundColor: colors.primary },
+                { backgroundColor: resolvedPrimaryBg },
                 pressed && styles.buttonPressed,
               ]}
               onPress={onPrimaryPress}
@@ -182,6 +203,16 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     color: '#16161A',
+  },
+  contextPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 9999,
+    alignSelf: 'flex-start',
+  },
+  contextPillText: {
+    fontFamily: 'JetBrainsMono_500Medium',
+    lineHeight: 16,
   },
   description: {
     fontFamily: 'Inter_400Regular',
