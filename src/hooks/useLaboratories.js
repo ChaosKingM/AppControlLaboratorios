@@ -9,6 +9,7 @@ import {
 import {
   buildLabOptions,
   deriveLaboratories,
+  filterComputersByQuery,
   findUserActiveAssignment,
   getStatusLabel,
   padGridData,
@@ -25,6 +26,7 @@ export default function useLaboratories() {
   const [laboratories, setLaboratories] = useState([]);
   const [activeAssignment, setActiveAssignment] = useState(null);
 
+  const [search, setSearch] = useState('');
   const [selectedLab, setSelectedLab] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
 
@@ -86,11 +88,16 @@ export default function useLaboratories() {
   );
 
   const labOptions = useMemo(() => buildLabOptions(laboratories), [laboratories]);
-  const gridData = useMemo(() => padGridData(computers), [computers]);
+  const filteredComputers = useMemo(
+    () => filterComputersByQuery(computers, search),
+    [computers, search]
+  );
+  const gridData = useMemo(() => padGridData(filteredComputers), [filteredComputers]);
   const selectedStatusLabel = getStatusLabel(selectedStatus);
-  const hasActiveFilters = Boolean(selectedLab || selectedStatus);
+  const hasActiveFilters = Boolean(selectedLab || selectedStatus || search.trim());
 
   const clearFilters = useCallback(() => {
+    setSearch('');
     setSelectedLab('');
     setSelectedStatus('');
   }, []);
@@ -103,10 +110,12 @@ export default function useLaboratories() {
   const refresh = useCallback(() => fetchData({ silent: true }), [fetchData]);
 
   return {
-    computers,
+    computers: filteredComputers,
     gridData,
     labOptions,
     activeAssignment,
+    search,
+    setSearch,
     selectedLab,
     setSelectedLab,
     selectedStatus,

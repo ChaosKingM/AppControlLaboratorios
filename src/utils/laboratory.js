@@ -93,3 +93,85 @@ export const formatSessionStartDate = (isoDate) => {
 
   return `${day} ${month} · ${hours}:${minutes}`;
 };
+
+export const normalizeSearchText = (value = '') =>
+  String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+
+export const filterComputersByQuery = (computers = [], query = '') => {
+  const normalized = normalizeSearchText(query);
+  if (!normalized) return computers;
+
+  return computers.filter((item) => {
+    const haystack = normalizeSearchText(
+      [
+        item?.numeroInventario,
+        item?.laboratorio,
+        item?.especificaciones,
+        item?.ultimoReporteFalla,
+      ].join(' ')
+    );
+    return haystack.includes(normalized);
+  });
+};
+
+export const resolveSessionEndDate = (assignment) => {
+  if (!assignment) return null;
+
+  if (assignment.finEstimado) {
+    const parsedEnd = new Date(assignment.finEstimado);
+    if (!Number.isNaN(parsedEnd.getTime())) {
+      return parsedEnd;
+    }
+  }
+
+  if (assignment.inicio && Number.isFinite(Number(assignment.horasUso))) {
+    const startDate = new Date(assignment.inicio);
+    if (!Number.isNaN(startDate.getTime())) {
+      return new Date(startDate.getTime() + Number(assignment.horasUso) * 3600 * 1000);
+    }
+  }
+
+  return null;
+};
+
+export const formatCountdownHMS = (milliseconds = 0) => {
+  const totalSeconds = Math.max(0, Math.floor(Math.abs(milliseconds) / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return [hours, minutes, seconds]
+    .map((unit) => String(unit).padStart(2, '0'))
+    .join(':');
+};
+
+export const getSessionTimerState = (assignment, nowMs = Date.now()) => {
+  const endDate = resolveSessionEndDate(assignment);
+  if (!endDate) {
+    return {
+      hasTimer: false,
+      endTimeLabel: '—',
+      endClockLabel: '—',
+      isExpired: false,
+      formattedRemaining: '00:00:00',
+    };
+  }
+
+  const diffMs = endDate.getTime() - nowMs;
+  const isExpired = diffMs < 0;
+  const clockHours = String(endDate.getHours()).padStart(2, '0');
+  const clockMinutes = String(endDate.getMinutes()).padStart(2, '0');
+  const formattedHMS = formatCountdownHMS(diffMs);
+
+  return {
+    hasTimer: true,
+    endTimeLabel: formatSessionStartDate(endDate.toISOString()),
+    endClockLabel: `${clockHours}:${clockMinutes}`,
+    isExpired,
+    formattedRemaining: isExpired ? `+${formattedHMS}` : formattedHMS,
+  };
+};

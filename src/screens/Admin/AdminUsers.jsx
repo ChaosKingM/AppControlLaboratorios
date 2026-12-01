@@ -4,7 +4,6 @@ import {
   RefreshControl,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,15 +11,16 @@ import { styles } from './AdminStyles';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import useAdminUsers from '../../hooks/useAdminUsers';
 import { USER_FILTER_CHIPS, USER_ROLE_OPTIONS } from '../../utils/admin';
-import AdminSectionTabs from '../../components/Admin/AdminSectionTabs';
+import AdminTabLayout from '../../components/Admin/AdminTabLayout';
 import AdminUserCard from '../../components/Admin/AdminUserCard';
 import UserDetailModal from '../../components/Admin/UserDetailModal';
+import SearchBar from '../../components/common/SearchBar';
 import FormAlert from '../../components/common/FormAlert';
 import BottomSheetModal from '../../components/common/BottomSheetModal';
 import FilterSelectModal from '../../components/Laboratory/FilterSelectModal';
 import LaboratoryStateView from '../../components/Laboratory/LaboratoryStateView';
 
-export default function AdminUsersScreen({ activeTab, onSelectTab }) {
+export default function AdminUsersScreen() {
   const { colors, scaleFont } = useAccessibility();
 
   const {
@@ -76,209 +76,185 @@ export default function AdminUsersScreen({ activeTab, onSelectTab }) {
     : 'El usuario podrá iniciar sesión nuevamente y utilizar los equipos del laboratorio.';
 
   return (
-    <View style={styles.flex}>
-      {/* Cabecera fija con búsqueda para que el TextInput nunca pierda el foco */}
-      <View
-        style={[
-          styles.sectionHeader,
-          { paddingHorizontal: 20, paddingTop: 14, marginBottom: 6 },
-        ]}
-      >
-        <Text
-          style={[
-            styles.pageTitle,
-            { color: colors.text, fontSize: scaleFont(22) },
-          ]}
-        >
-          Usuarios
-        </Text>
-
-        <AdminSectionTabs activeTab={activeTab} onSelectTab={onSelectTab} />
-
+    <AdminTabLayout>
+      <View style={styles.flex}>
+        {/* Cabecera fija con búsqueda para que el TextInput nunca pierda el foco */}
         <View
           style={[
-            styles.searchBox,
-            { backgroundColor: colors.card, borderColor: colors.outline },
+            styles.sectionHeader,
+            { paddingHorizontal: 20, paddingTop: 14, marginBottom: 6 },
           ]}
         >
-          <MaterialCommunityIcons name='magnify' size={18} color={colors.secondary} />
-          <TextInput
+          <Text
+            style={[
+              styles.pageTitle,
+              { color: colors.text, fontSize: scaleFont(22) },
+            ]}
+          >
+            Usuarios
+          </Text>
+
+          <SearchBar
             value={search}
             onChangeText={setSearch}
             placeholder='Buscar por nombre o matrícula...'
-            placeholderTextColor='#7A7A8C'
-            autoCapitalize='none'
-            autoCorrect={false}
-            style={[
-              styles.searchInput,
-              { color: colors.text, fontSize: scaleFont(13) },
-            ]}
           />
-          {Boolean(search) && (
-            <Pressable
-              onPress={() => setSearch('')}
-              accessibilityRole='button'
-              accessibilityLabel='Limpiar búsqueda'
-            >
-              <MaterialCommunityIcons name='close' size={18} color={colors.secondary} />
-            </Pressable>
-          )}
+
+          <ScrollView
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+            style={styles.quickFiltersScroll}
+            contentContainerStyle={styles.quickFiltersRow}
+          >
+            {USER_FILTER_CHIPS.map((chip) => {
+              const isSelected = activeFilter === chip.id;
+              return (
+                <Pressable
+                  key={chip.id}
+                  style={({ pressed }) => [
+                    styles.quickChip,
+                    isSelected
+                      ? { backgroundColor: colors.royal, borderColor: colors.accent }
+                      : { backgroundColor: colors.card, borderColor: colors.outline },
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => setActiveFilter(chip.id)}
+                  accessibilityRole='button'
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  {isSelected && (
+                    <MaterialCommunityIcons name='check' size={13} color={colors.accent} />
+                  )}
+                  <Text
+                    style={[
+                      styles.quickChipText,
+                      isSelected && styles.quickChipTextActive,
+                      {
+                        color: isSelected ? colors.accent : colors.secondary,
+                        fontSize: scaleFont(11),
+                      },
+                    ]}
+                  >
+                    {chip.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          <FormAlert message={actionError} type='error' />
+          <FormAlert message={successMessage} type='success' />
         </View>
 
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          style={styles.quickFiltersScroll}
-          contentContainerStyle={styles.quickFiltersRow}
-        >
-          {USER_FILTER_CHIPS.map((chip) => {
-            const isSelected = activeFilter === chip.id;
-            return (
-              <Pressable
-                key={chip.id}
-                style={({ pressed }) => [
-                  styles.quickChip,
-                  isSelected
-                    ? { backgroundColor: colors.royal, borderColor: colors.accent }
-                    : { backgroundColor: colors.card, borderColor: colors.outline },
-                  pressed && styles.pressed,
-                ]}
-                onPress={() => setActiveFilter(chip.id)}
-                accessibilityRole='button'
-                accessibilityState={{ selected: isSelected }}
-              >
-                {isSelected && (
-                  <MaterialCommunityIcons name='check' size={13} color={colors.accent} />
-                )}
-                <Text
-                  style={[
-                    styles.quickChipText,
-                    isSelected && styles.quickChipTextActive,
-                    {
-                      color: isSelected ? colors.accent : colors.secondary,
-                      fontSize: scaleFont(11),
-                    },
-                  ]}
-                >
-                  {chip.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        <FormAlert message={actionError} type='error' />
-        <FormAlert message={successMessage} type='success' />
-      </View>
-
-      <FlatList
-        data={isLoading || loadError ? [] : users}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <AdminUserCard
-            item={item}
-            draftRole={draftRoles[item.id]}
-            isSelf={item.id === currentUserId}
-            onOpenRolePicker={setRolePickerUser}
-            onPressSaveRole={handleRequestSaveRole}
-            onPressToggleStatus={handleRequestToggleStatus}
-            onPressDetail={openUserDetail}
-          />
-        )}
-        ListEmptyComponent={
-          <LaboratoryStateView
-            isLoading={isLoading}
-            error={loadError}
-            hasActiveFilters={hasActiveFilters}
-            onRetry={reload}
-            onClearFilters={clearFilters}
-            loadingTitle='Cargando usuarios…'
-            loadingSubtitle='Consultando los usuarios registrados en el equipo.'
-            emptyTitle='Sin usuarios'
-            emptyFilteredDescription='Ningún usuario coincide con los filtros o la búsqueda actual.'
-            emptyDefaultDescription='No hay usuarios registrados para mostrar.'
-          />
-        }
-        contentContainerStyle={[styles.listContent, { paddingTop: 4 }]}
-        keyboardShouldPersistTaps='handled'
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={refresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        }
-      />
-
-      <FilterSelectModal
-        visible={Boolean(rolePickerUser)}
-        title={`Rol para ${rolePickerUser?.nombre || 'usuario'}`}
-        options={USER_ROLE_OPTIONS}
-        selectedValue={
-          rolePickerUser
-            ? draftRoles[rolePickerUser.id] || rolePickerUser.rol
-            : 'USER'
-        }
-        onSelect={(nextRole) => {
-          if (rolePickerUser) {
-            handleSelectDraftRole(rolePickerUser.id, nextRole);
+        <FlatList
+          data={isLoading || loadError ? [] : users}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={({ item }) => (
+            <AdminUserCard
+              item={item}
+              draftRole={draftRoles[item.id]}
+              isSelf={item.id === currentUserId}
+              onOpenRolePicker={setRolePickerUser}
+              onPressSaveRole={handleRequestSaveRole}
+              onPressToggleStatus={handleRequestToggleStatus}
+              onPressDetail={openUserDetail}
+            />
+          )}
+          ListEmptyComponent={
+            <LaboratoryStateView
+              isLoading={isLoading}
+              error={loadError}
+              hasActiveFilters={hasActiveFilters}
+              onRetry={reload}
+              onClearFilters={clearFilters}
+              loadingTitle='Cargando usuarios…'
+              loadingSubtitle='Consultando los usuarios registrados en el equipo.'
+              emptyTitle='Sin usuarios'
+              emptyFilteredDescription='Ningún usuario coincide con los filtros o la búsqueda actual.'
+              emptyDefaultDescription='No hay usuarios registrados para mostrar.'
+            />
           }
-        }}
-        onClose={() => setRolePickerUser(null)}
-      />
+          contentContainerStyle={[styles.listContent, { paddingTop: 4 }]}
+          keyboardShouldPersistTaps='handled'
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={refresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          }
+        />
 
-      <BottomSheetModal
-        visible={Boolean(confirmRoleUser)}
-        onClose={() => setConfirmRoleUser(null)}
-        dismissOnBackdrop={!isSavingRole}
-        variant='info'
-        iconName='shield-account-outline'
-        title={`¿Cambiar rol de ${confirmRoleUser?.nombre || 'usuario'}?`}
-        description={roleTransitionDescription}
-        primaryText={isSavingRole ? 'Guardando...' : 'Confirmar cambio'}
-        primaryColor={colors.accent}
-        onPrimaryPress={confirmRoleChange}
-        secondaryText='Cancelar'
-        onSecondaryPress={() => setConfirmRoleUser(null)}
-      />
+        <FilterSelectModal
+          visible={Boolean(rolePickerUser)}
+          title={`Rol para ${rolePickerUser?.nombre || 'usuario'}`}
+          options={USER_ROLE_OPTIONS}
+          selectedValue={
+            rolePickerUser
+              ? draftRoles[rolePickerUser.id] || rolePickerUser.rol
+              : 'USER'
+          }
+          onSelect={(nextRole) => {
+            if (rolePickerUser) {
+              handleSelectDraftRole(rolePickerUser.id, nextRole);
+            }
+          }}
+          onClose={() => setRolePickerUser(null)}
+        />
 
-      <BottomSheetModal
-        visible={Boolean(confirmStatusUser)}
-        onClose={() => setConfirmStatusUser(null)}
-        dismissOnBackdrop={!isSavingStatus}
-        variant={isDeactivating ? 'warning' : 'success'}
-        iconName={isDeactivating ? 'account-off-outline' : 'account-check-outline'}
-        title={
-          isDeactivating
-            ? `¿Desactivar a ${confirmStatusUser?.nombre || 'usuario'}?`
-            : `¿Activar a ${confirmStatusUser?.nombre || 'usuario'}?`
-        }
-        pillText={statusPillText}
-        description={statusDescription}
-        primaryText={
-          isSavingStatus
-            ? 'Actualizando...'
-            : isDeactivating
-              ? 'Desactivar cuenta'
-              : 'Activar cuenta'
-        }
-        primaryColor={isDeactivating ? colors.redDot : colors.greenDot}
-        onPrimaryPress={confirmStatusChange}
-        secondaryText='Cancelar'
-        onSecondaryPress={() => setConfirmStatusUser(null)}
-      />
+        <BottomSheetModal
+          visible={Boolean(confirmRoleUser)}
+          onClose={() => setConfirmRoleUser(null)}
+          dismissOnBackdrop={!isSavingRole}
+          variant='info'
+          iconName='shield-account-outline'
+          title={`¿Cambiar rol de ${confirmRoleUser?.nombre || 'usuario'}?`}
+          description={roleTransitionDescription}
+          primaryText={isSavingRole ? 'Guardando...' : 'Confirmar cambio'}
+          primaryColor={colors.accent}
+          onPrimaryPress={confirmRoleChange}
+          secondaryText='Cancelar'
+          onSecondaryPress={() => setConfirmRoleUser(null)}
+        />
 
-      <UserDetailModal
-        visible={Boolean(detailUser)}
-        user={detailUser}
-        isSelf={detailUser?.id === currentUserId}
-        isLoading={isLoadingDetail}
-        error={detailError}
-        onRequestToggleStatus={handleRequestToggleStatus}
-        onClose={closeUserDetail}
-      />
-    </View>
+        <BottomSheetModal
+          visible={Boolean(confirmStatusUser)}
+          onClose={() => setConfirmStatusUser(null)}
+          dismissOnBackdrop={!isSavingStatus}
+          variant={isDeactivating ? 'warning' : 'success'}
+          iconName={isDeactivating ? 'account-off-outline' : 'account-check-outline'}
+          title={
+            isDeactivating
+              ? `¿Desactivar a ${confirmStatusUser?.nombre || 'usuario'}?`
+              : `¿Activar a ${confirmStatusUser?.nombre || 'usuario'}?`
+          }
+          pillText={statusPillText}
+          description={statusDescription}
+          primaryText={
+            isSavingStatus
+              ? 'Actualizando...'
+              : isDeactivating
+                ? 'Desactivar cuenta'
+                : 'Activar cuenta'
+          }
+          primaryColor={isDeactivating ? colors.redDot : colors.greenDot}
+          onPrimaryPress={confirmStatusChange}
+          secondaryText='Cancelar'
+          onSecondaryPress={() => setConfirmStatusUser(null)}
+        />
+
+        <UserDetailModal
+          visible={Boolean(detailUser)}
+          user={detailUser}
+          isSelf={detailUser?.id === currentUserId}
+          isLoading={isLoadingDetail}
+          error={detailError}
+          onRequestToggleStatus={handleRequestToggleStatus}
+          onClose={closeUserDetail}
+        />
+      </View>
+    </AdminTabLayout>
   );
 }

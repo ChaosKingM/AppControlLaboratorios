@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { getComputers, getLaboratories, updateComputer } from '../services/labs';
 import { mergeLabOptions } from '../utils/admin';
+import { filterComputersByQuery } from '../utils/laboratory';
 
 export default function useAdminComputers() {
   const { logout } = useAuth();
 
   const [computers, setComputers] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [apiLabs, setApiLabs] = useState([]);
   const [editingComputer, setEditingComputer] = useState(null);
@@ -55,11 +58,17 @@ export default function useAdminComputers() {
     [statusFilter, logout]
   );
 
-  useEffect(() => {
-    fetchComputers();
-  }, [fetchComputers]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchComputers();
+    }, [fetchComputers])
+  );
 
   const labOptions = useMemo(() => mergeLabOptions(apiLabs), [apiLabs]);
+  const filteredComputers = useMemo(
+    () => filterComputersByQuery(computers, search),
+    [computers, search]
+  );
 
   const handleQuickToggleStatus = useCallback(
     async (computer) => {
@@ -141,12 +150,19 @@ export default function useAdminComputers() {
     [statusFilter, fetchComputers, logout]
   );
 
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setStatusFilter('');
+  }, []);
+
   const reload = useCallback(() => fetchComputers(), [fetchComputers]);
   const refresh = useCallback(() => fetchComputers({ silent: true }), [fetchComputers]);
 
   return {
-    computers,
+    computers: filteredComputers,
     totalCount,
+    search,
+    setSearch,
     statusFilter,
     setStatusFilter,
     labOptions,
@@ -159,8 +175,8 @@ export default function useAdminComputers() {
     loadError,
     actionError,
     successMessage,
-    hasActiveFilters: Boolean(statusFilter),
-    clearFilters: () => setStatusFilter(''),
+    hasActiveFilters: Boolean(statusFilter || search.trim()),
+    clearFilters,
     handleQuickToggleStatus,
     handleSaveComputer,
     reload,

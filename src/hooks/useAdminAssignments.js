@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import {
   getActiveAssignments,
@@ -8,6 +9,7 @@ import {
 } from '../services/labs';
 import {
   countComputersByStatus,
+  filterAssignmentsByQuery,
   formatTimeHHMM,
   mergeLabOptions,
 } from '../utils/admin';
@@ -17,6 +19,7 @@ const AUTO_REFRESH_MS = 30000;
 export default function useAdminAssignments() {
   const { logout } = useAuth();
 
+  const [search, setSearch] = useState('');
   const [selectedLab, setSelectedLab] = useState('');
   const [apiLabs, setApiLabs] = useState([]);
   const [assignments, setAssignments] = useState([]);
@@ -68,18 +71,25 @@ export default function useAdminAssignments() {
     [selectedLab, logout]
   );
 
-  useEffect(() => {
-    fetchMonitor();
-    const interval = setInterval(() => {
-      fetchMonitor({ silent: true });
-    }, AUTO_REFRESH_MS);
+  useFocusEffect(
+    useCallback(() => {
+      fetchMonitor();
+      const interval = setInterval(() => {
+        fetchMonitor({ silent: true });
+      }, AUTO_REFRESH_MS);
 
-    return () => clearInterval(interval);
-  }, [fetchMonitor]);
+      return () => clearInterval(interval);
+    }, [fetchMonitor])
+  );
 
   const labOptions = useMemo(
     () => mergeLabOptions(apiLabs, { includeAll: true }),
     [apiLabs]
+  );
+
+  const filteredAssignments = useMemo(
+    () => filterAssignmentsByQuery(assignments, search),
+    [assignments, search]
   );
 
   const counts = useMemo(() => countComputersByStatus(computers), [computers]);
@@ -116,16 +126,24 @@ export default function useAdminAssignments() {
     }
   }, [targetAssignment, fetchMonitor, logout]);
 
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setSelectedLab('');
+  }, []);
+
   const reload = useCallback(() => fetchMonitor(), [fetchMonitor]);
   const refresh = useCallback(() => fetchMonitor({ silent: true }), [fetchMonitor]);
 
   return {
+    search,
+    setSearch,
     selectedLab,
     setSelectedLab,
     labOptions,
-    assignments,
+    assignments: filteredAssignments,
     counts,
     lastUpdatedLabel,
+    hasActiveFilters: Boolean(selectedLab || search.trim()),
     isLoading,
     isRefreshing,
     loadError,
@@ -137,6 +155,7 @@ export default function useAdminAssignments() {
     releasedPcName,
     setReleasedPcName,
     confirmForceRelease,
+    clearFilters,
     reload,
     refresh,
   };

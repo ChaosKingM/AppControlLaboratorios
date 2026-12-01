@@ -1,3 +1,5 @@
+import { normalizeSearchText } from './laboratory.js';
+
 export const ADMIN_TABS = [
   { id: 'computers', label: 'Computadoras' },
   { id: 'equipment', label: 'Periféricos' },
@@ -141,4 +143,34 @@ export const buildUserQueryParams = ({ search = '', filter = 'all' } = {}) => {
     params.activo = 'false';
   }
   return params;
+};
+
+export const filterEquipmentByQuery = (equipmentList = [], query = '') => {
+  const normalized = normalizeSearchText(query);
+  if (!normalized) return equipmentList;
+
+  return equipmentList.filter((item) => {
+    const haystack = normalizeSearchText(
+      [item?.tipo, item?.numeroSerie, item?.laboratorio, item?.descripcion].join(' ')
+    );
+    return haystack.includes(normalized);
+  });
+};
+
+export const filterAssignmentsByQuery = (assignments = [], query = '') => {
+  const normalized = normalizeSearchText(query);
+  if (!normalized) return assignments;
+
+  return assignments.filter((item) => {
+    const haystack = normalizeSearchText(
+      [
+        item?.pc,
+        item?.laboratorio,
+        item?.usuario,
+        item?.matricula,
+        item?.materia,
+      ].join(' ')
+    );
+    return haystack.includes(normalized);
+  });
 };

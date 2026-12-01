@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { getEquipment, getLaboratories, updateEquipment } from '../services/labs';
-import { mergeLabOptions } from '../utils/admin';
+import { filterEquipmentByQuery, mergeLabOptions } from '../utils/admin';
 
 export default function useAdminEquipment() {
   const { logout } = useAuth();
 
   const [equipmentList, setEquipmentList] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [search, setSearch] = useState('');
   const [labFilter, setLabFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [apiLabs, setApiLabs] = useState([]);
@@ -55,14 +57,20 @@ export default function useAdminEquipment() {
     [labFilter, statusFilter, logout]
   );
 
-  useEffect(() => {
-    fetchEquipment();
-  }, [fetchEquipment]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchEquipment();
+    }, [fetchEquipment])
+  );
 
   const labOptions = useMemo(() => mergeLabOptions(apiLabs), [apiLabs]);
   const filterLabOptions = useMemo(
     () => mergeLabOptions(apiLabs, { includeAll: true }),
     [apiLabs]
+  );
+  const filteredEquipment = useMemo(
+    () => filterEquipmentByQuery(equipmentList, search),
+    [equipmentList, search]
   );
 
   const handleSaveEquipment = useCallback(
@@ -112,6 +120,7 @@ export default function useAdminEquipment() {
   );
 
   const clearFilters = useCallback(() => {
+    setSearch('');
     setLabFilter('');
     setStatusFilter('');
   }, []);
@@ -120,8 +129,10 @@ export default function useAdminEquipment() {
   const refresh = useCallback(() => fetchEquipment({ silent: true }), [fetchEquipment]);
 
   return {
-    equipmentList,
+    equipmentList: filteredEquipment,
     totalCount,
+    search,
+    setSearch,
     labFilter,
     setLabFilter,
     statusFilter,
@@ -136,7 +147,7 @@ export default function useAdminEquipment() {
     loadError,
     actionError,
     successMessage,
-    hasActiveFilters: Boolean(labFilter || statusFilter),
+    hasActiveFilters: Boolean(labFilter || statusFilter || search.trim()),
     clearFilters,
     handleSaveEquipment,
     reload,

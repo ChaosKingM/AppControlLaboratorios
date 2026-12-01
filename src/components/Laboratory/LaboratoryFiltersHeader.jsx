@@ -4,9 +4,6 @@ import { useAccessibility } from '../../context/AccessibilityContext';
 import { LEGEND_ITEMS } from '../../utils/laboratory';
 
 export default function LaboratoryFiltersHeader({
-  title = 'Laboratorios',
-  activeAssignment = null,
-  onPressActiveSession,
   selectedLab = '',
   selectedStatus = '',
   selectedStatusLabel = 'Todos',
@@ -19,47 +16,6 @@ export default function LaboratoryFiltersHeader({
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.pageTitle, { color: colors.text, fontSize: scaleFont(24) }]}>
-        {title}
-      </Text>
-
-      {Boolean(activeAssignment) && (
-        <Pressable
-          style={({ pressed }) => [
-            styles.activeBanner,
-            { backgroundColor: colors.royal },
-            pressed && styles.activeBannerPressed,
-          ]}
-          onPress={onPressActiveSession}
-          accessibilityRole='button'
-        >
-          <View style={styles.activeBannerLeft}>
-            <MaterialCommunityIcons
-              name='information-outline'
-              size={18}
-              color={colors.accent}
-            />
-            <Text
-              style={[
-                styles.activeBannerText,
-                { color: colors.accent, fontSize: scaleFont(12) },
-              ]}
-              numberOfLines={1}
-            >
-              Sesión activa: {activeAssignment.pc}
-            </Text>
-          </View>
-          <Text
-            style={[
-              styles.activeBannerLink,
-              { color: colors.accent, fontSize: scaleFont(13) },
-            ]}
-          >
-            Ver →
-          </Text>
-        </Pressable>
-      )}
-
       <View style={styles.filtersRow}>
         <Pressable
           style={({ pressed }) => [
@@ -140,46 +96,8 @@ export default function LaboratoryFiltersHeader({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 14,
+    gap: 12,
     marginBottom: 2,
-  },
-  pageTitle: {
-    fontFamily: 'PlusJakartaSans_700Bold',
-    fontSize: 24,
-    lineHeight: 30,
-    color: '#16161A',
-  },
-  activeBanner: {
-    backgroundColor: '#EBF0FF',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  activeBannerPressed: {
-    opacity: 0.85,
-  },
-  activeBannerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  activeBannerText: {
-    fontFamily: 'JetBrainsMono_500Medium',
-    fontSize: 12,
-    lineHeight: 16,
-    color: '#3460DB',
-    flex: 1,
-  },
-  activeBannerLink: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 13,
-    lineHeight: 18,
-    color: '#3460DB',
   },
   filtersRow: {
     flexDirection: 'row',
@@ -199,9 +117,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-  },
-  filterCardPressed: {
-    backgroundColor: '#F6F6F8',
   },
   filterTextWrap: {
     flex: 1,
