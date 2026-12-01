@@ -8,7 +8,10 @@ import LaboratoryScreen from '../screens/Laboratory/Laboratory';
 import MySessionScreen from '../screens/MySession/MySession';
 import AssignEquipmentScreen from '../screens/AssignEquipment/AssignEquipment';
 import ComputerDetailScreen from '../screens/ComputerDetail/ComputerDetail';
-import AdminHubScreen from '../screens/Admin/AdminHub';
+import RegisterComputerScreen from '../screens/Admin/RegisterComputer';
+import RegisterEquipmentScreen from '../screens/Admin/RegisterEquipment';
+import AdminAssignmentsScreen from '../screens/Admin/AdminAssignments';
+import AdminUsersScreen from '../screens/Admin/AdminUsers';
 import MainTabBar from '../components/common/MainTabBar';
 
 const userIsSignedIn = () => {
@@ -23,7 +26,12 @@ const userIsAdmin = () => {
   return user?.rol === 'ADMIN';
 };
 
-const MainTabs = createBottomTabNavigator({
+const userIsStudent = () => {
+  const { user } = useAuth();
+  return Boolean(user) && user.rol !== 'ADMIN';
+};
+
+const StudentTabs = createBottomTabNavigator({
   tabBar: (props) => <MainTabBar {...props} />,
   screenOptions: {
     headerShown: false,
@@ -38,15 +46,29 @@ const MainTabs = createBottomTabNavigator({
       options: { title: 'Mi sesión' },
     },
   },
-  groups: {
-    AdminOnly: {
-      if: userIsAdmin,
-      screens: {
-        Admin: {
-          screen: AdminHubScreen,
-          options: { title: 'Admin' },
-        },
-      },
+});
+
+const AdminTabs = createBottomTabNavigator({
+  tabBar: (props) => <MainTabBar {...props} />,
+  screenOptions: {
+    headerShown: false,
+  },
+  screens: {
+    AdminComputers: {
+      screen: RegisterComputerScreen,
+      options: { title: 'Computadoras' },
+    },
+    AdminEquipment: {
+      screen: RegisterEquipmentScreen,
+      options: { title: 'Periféricos' },
+    },
+    AdminMonitor: {
+      screen: AdminAssignmentsScreen,
+      options: { title: 'Monitor' },
+    },
+    AdminUsers: {
+      screen: AdminUsersScreen,
+      options: { title: 'Usuarios' },
     },
   },
 });
@@ -66,17 +88,31 @@ const RootStack = createNativeStackNavigator({
         },
       },
     },
-    SignedIn: {
-      if: userIsSignedIn,
+    StudentSignedIn: {
+      if: userIsStudent,
       screens: {
         MainTabs: {
-          screen: MainTabs,
+          screen: StudentTabs,
           options: { headerShown: false },
         },
         AssignEquipment: {
           screen: AssignEquipmentScreen,
           options: { headerShown: false },
         },
+      },
+    },
+    AdminSignedIn: {
+      if: userIsAdmin,
+      screens: {
+        AdminMainTabs: {
+          screen: AdminTabs,
+          options: { headerShown: false },
+        },
+      },
+    },
+    SignedInShared: {
+      if: userIsSignedIn,
+      screens: {
         ComputerDetail: {
           screen: ComputerDetailScreen,
           options: { headerShown: false },
