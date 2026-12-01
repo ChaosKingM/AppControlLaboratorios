@@ -10,6 +10,7 @@ export default function useRegisterEquipment({ onCreated, externalLabOptions = n
   const [tipo, setTipo] = useState(EQUIPMENT_TYPE_OPTIONS[0].value);
   const [numeroSerie, setNumeroSerie] = useState('');
   const [laboratorio, setLaboratorio] = useState('Lab-A');
+  const [descripcion, setDescripcion] = useState('');
 
   const [apiLabs, setApiLabs] = useState([]);
   const [errors, setErrors] = useState({});
@@ -72,6 +73,14 @@ export default function useRegisterEquipment({ onCreated, externalLabOptions = n
     [clearFeedback]
   );
 
+  const handleDescriptionChange = useCallback(
+    (value) => {
+      setDescripcion(value);
+      clearFeedback('descripcion');
+    },
+    [clearFeedback]
+  );
+
   const submit = useCallback(async () => {
     const { isValid, errors: nextErrors } = validateEquipmentForm({
       tipo,
@@ -93,9 +102,11 @@ export default function useRegisterEquipment({ onCreated, externalLabOptions = n
         tipo: tipo.trim(),
         numeroSerie: numeroSerie.trim(),
         laboratorio: laboratorio.trim(),
+        descripcion: descripcion.trim(),
       });
 
       setNumeroSerie('');
+      setDescripcion('');
       setSuccessMessage(
         `${created?.tipo || tipo} (${created?.numeroSerie || numeroSerie.trim()}) registrado con éxito.`
       );
@@ -112,12 +123,13 @@ export default function useRegisterEquipment({ onCreated, externalLabOptions = n
     } finally {
       setIsSubmitting(false);
     }
-  }, [tipo, numeroSerie, laboratorio, logout, onCreated]);
+  }, [tipo, numeroSerie, laboratorio, descripcion, logout, onCreated]);
 
   return {
     tipo,
     numeroSerie,
     laboratorio,
+    descripcion,
     labOptions,
     errors,
     apiError,
@@ -126,6 +138,7 @@ export default function useRegisterEquipment({ onCreated, externalLabOptions = n
     handleTypeChange,
     handleSerialChange,
     handleLabChange,
+    handleDescriptionChange,
     submit,
   };
 }
