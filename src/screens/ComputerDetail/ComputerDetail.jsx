@@ -215,8 +215,8 @@ export default function ComputerDetailScreen() {
             </Text>
           </View>
 
-          {/* CTA de asignación (cuando está disponible) */}
-          {isAvailable && (
+          {/* CTA de asignación (solo usuario normal cuando está disponible) */}
+          {!isAdmin && isAvailable && (
             <Pressable
               style={({ pressed }) => [
                 styles.primaryCta,
