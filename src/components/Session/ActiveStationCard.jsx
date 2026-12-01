@@ -1,16 +1,39 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import useSessionTimer from '../../hooks/useSessionTimer';
 import { formatHoursLabel, formatSessionStartDate } from '../../utils/laboratory';
 
 export default function ActiveStationCard({ assignment }) {
   const { colors, scaleFont } = useAccessibility();
+  const timer = useSessionTimer(assignment);
 
   const detailRows = [
-    { label: 'Materia', value: assignment?.materia || '—' },
-    { label: 'Inicio', value: formatSessionStartDate(assignment?.inicio) },
-    { label: 'Uso solicitado', value: formatHoursLabel(assignment?.horasUso) },
+    { label: 'Materia', value: assignment?.materia || '—', mono: false },
+    { label: 'Inicio', value: formatSessionStartDate(assignment?.inicio), mono: false },
+    { label: 'Uso solicitado', value: formatHoursLabel(assignment?.horasUso), mono: false },
+    { label: 'Termina a las', value: timer.endTimeLabel, mono: true },
   ];
+
+  const timerTone = timer.isExpired
+    ? {
+        bg: colors.redFill,
+        border: colors.redDot,
+        icon: 'alert-outline',
+        iconColor: colors.redText,
+        label: 'Tiempo excedido',
+        labelColor: colors.redText,
+        valueColor: colors.redText,
+      }
+    : {
+        bg: colors.royal,
+        border: colors.accent,
+        icon: 'timer-outline',
+        iconColor: colors.accent,
+        label: 'Tiempo restante',
+        labelColor: colors.secondary,
+        valueColor: colors.accent,
+      };
 
   return (
     <View style={[styles.card, { backgroundColor: colors.rose }]}>
@@ -55,7 +78,7 @@ export default function ActiveStationCard({ assignment }) {
           </Text>
           <Text
             style={[
-              styles.detailValue,
+              row.mono ? styles.detailValueMono : styles.detailValue,
               { color: colors.text, fontSize: scaleFont(13) },
             ]}
             numberOfLines={1}
@@ -64,6 +87,56 @@ export default function ActiveStationCard({ assignment }) {
           </Text>
         </View>
       ))}
+
+      {timer.hasTimer && (
+        <>
+          <View
+            style={[
+              styles.timerBox,
+              {
+                backgroundColor: timerTone.bg,
+                borderColor: timerTone.border,
+              },
+            ]}
+          >
+            <View style={styles.timerLeft}>
+              <MaterialCommunityIcons
+                name={timerTone.icon}
+                size={18}
+                color={timerTone.iconColor}
+              />
+              <Text
+                style={[
+                  styles.timerLabel,
+                  { color: timerTone.labelColor, fontSize: scaleFont(12) },
+                ]}
+              >
+                {timerTone.label}
+              </Text>
+            </View>
+
+            <Text
+              style={[
+                styles.timerValue,
+                { color: timerTone.valueColor, fontSize: scaleFont(16) },
+              ]}
+            >
+              {timer.formattedRemaining}
+            </Text>
+          </View>
+
+          {timer.isExpired && (
+            <Text
+              style={[
+                styles.expiredHint,
+                { color: colors.redText, fontSize: scaleFont(11) },
+              ]}
+            >
+              Tu horario estimado concluyó a las {timer.endClockLabel}. Libera el equipo cuando termines.
+            </Text>
+          )}
+        </>
+      )}
     </View>
   );
 }
@@ -121,5 +194,42 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     flexShrink: 1,
     textAlign: 'right',
+  },
+  detailValueMono: {
+    fontFamily: 'JetBrainsMono_700Bold',
+    lineHeight: 18,
+    flexShrink: 1,
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+  },
+  timerBox: {
+    marginTop: 4,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  timerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1,
+  },
+  timerLabel: {
+    fontFamily: 'Inter_600SemiBold',
+    lineHeight: 16,
+  },
+  timerValue: {
+    fontFamily: 'JetBrainsMono_700Bold',
+    lineHeight: 20,
+    fontVariant: ['tabular-nums'],
+  },
+  expiredHint: {
+    fontFamily: 'Inter_500Medium',
+    lineHeight: 16,
   },
 });
