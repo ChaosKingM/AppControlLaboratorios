@@ -1,20 +1,28 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Navigation } from './src/routes/BrowserRoutes';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import useLoadFonts from './src/hooks/useLoadFonts';
+import * as SplashScreen from 'expo-splash-screen';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { AccessibilityProvider } from './src/context/AccessibilityContext';
+
+SplashScreen.preventAutoHideAsync();
+
+function RootContent() {
+  const isAppReady = useLoadFonts();
+  const { isLoading } = useAuth();
+
+  if (!isAppReady || isLoading) return null;
+  return <Navigation />;
+}
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <AccessibilityProvider>
+        <AuthProvider>
+          <RootContent />
+        </AuthProvider>
+      </AccessibilityProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

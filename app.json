@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AppControlLaboratorios",
+    "name": "UTR Labs",
     "slug": "AppControlLaboratorios",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,10 +15,20 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.manemango.AppControlLaboratorios"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e0f128ab-81c6-40ea-b43e-a3592ed12fec"
+      }
     }
   }
 }
