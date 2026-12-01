@@ -12,15 +12,28 @@ const TAB_CONFIG = {
     label: 'Mi sesión',
     icon: 'clock-outline',
   },
-  Admin: {
-    label: 'Admin',
-    icon: 'shield-account-outline',
+  AdminComputers: {
+    label: 'Computadoras',
+    icon: 'monitor',
+  },
+  AdminEquipment: {
+    label: 'Periféricos',
+    icon: 'router-wireless',
+  },
+  AdminMonitor: {
+    label: 'Monitor',
+    icon: 'chart-line',
+  },
+  AdminUsers: {
+    label: 'Usuarios',
+    icon: 'account-group-outline',
   },
 };
 
 export default function MainTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
   const { colors, scaleFont } = useAccessibility();
+  const isCompactBar = state.routes.length >= 4;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.card }]}>
@@ -28,7 +41,10 @@ export default function MainTabBar({ state, descriptors, navigation }) {
       <View
         style={[
           styles.row,
-          { paddingBottom: Math.max(insets.bottom, 10) },
+          {
+            paddingHorizontal: isCompactBar ? 8 : 16,
+            paddingBottom: Math.max(insets.bottom, 10),
+          },
         ]}
       >
         {state.routes.map((route, index) => {
@@ -72,6 +88,7 @@ export default function MainTabBar({ state, descriptors, navigation }) {
               <View
                 style={[
                   styles.pill,
+                  isCompactBar && styles.pillCompact,
                   isFocused && { backgroundColor: colors.rose },
                 ]}
               >
@@ -84,7 +101,10 @@ export default function MainTabBar({ state, descriptors, navigation }) {
               <Text
                 style={[
                   isFocused ? styles.labelActive : styles.labelInactive,
-                  { color: tintColor, fontSize: scaleFont(12) },
+                  {
+                    color: tintColor,
+                    fontSize: scaleFont(isCompactBar ? 11 : 12),
+                  },
                 ]}
                 numberOfLines={1}
               >
@@ -110,7 +130,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingTop: 10,
-    paddingHorizontal: 16,
   },
   tab: {
     flex: 1,
@@ -124,6 +143,9 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  pillCompact: {
+    width: 56,
   },
   labelActive: {
     fontFamily: 'Inter_600SemiBold',
